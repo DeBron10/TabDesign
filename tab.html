@@ -1,0 +1,1781 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Office Project Management</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            font-size: 15px;
+        }
+
+        button, input, textarea, select {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* =========================
+           MAIN HEADER
+        ========================= */
+
+        .header {
+            height: 58px;
+            background: white;
+            border-bottom: 1px solid #ccc;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* =========================
+           PROJECT LIST
+        ========================= */
+
+        .page {
+            padding: 25px;
+        }
+
+        .page-title {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #666;
+            margin-bottom: 22px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .search {
+            width: 280px;
+            padding: 10px;
+            border: 1px solid #bbb;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: 1px solid #aaa;
+            background: white;
+            color: #333;
+            border-radius: 3px;
+        }
+
+        .btn:hover {
+            background: #eee;
+        }
+
+        .btn-primary {
+            background: #526C83;
+            border-color: #526C83;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #40596F;
+        }
+
+        .table-box {
+            background: white;
+            border: 1px solid #ccc;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #eaeaea;
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tbody tr:hover {
+            background: #f1f3f4;
+        }
+
+        .project-link {
+            color: #405F7A;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .project-link:hover {
+            text-decoration: underline;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #eee;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        /* =========================
+           PROJECT WORKSPACE
+        ========================= */
+
+        .workspace {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #f5f5f5;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .workspace.open {
+            display: flex;
+        }
+
+        /* =========================
+           WORKSPACE HEADER
+        ========================= */
+
+        .workspace-header {
+            height: 58px;
+            background: white;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            flex-shrink: 0;
+        }
+
+        .workspace-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* =========================
+           PROJECT INFORMATION
+        ========================= */
+
+        .project-info {
+            background: white;
+            border-bottom: 1px solid #ccc;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .project-info strong {
+            font-size: 17px;
+        }
+
+        .project-meta {
+            font-size: 13px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        /* =========================
+           WORKSPACE BODY
+        ========================= */
+
+        .workspace-body {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* =========================
+           IMPROVED LEFT MENU
+        ========================= */
+
+        .sidebar {
+            width: 280px;
+            background: #F0F1F2;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: width 0.2s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 65px;
+        }
+
+        /* Sidebar top */
+
+        .sidebar-top {
+            padding: 15px 13px;
+            border-bottom: 1px solid #d5d5d5;
+            flex-shrink: 0;
+        }
+
+        .sidebar-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .sidebar-heading span {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .sidebar-toggle {
+            width: 29px;
+            height: 29px;
+            background: transparent;
+            border: 1px solid #bbb;
+            border-radius: 3px;
+            font-size: 17px;
+            color: #444;
+        }
+
+        .sidebar-toggle:hover {
+            background: #ddd;
+        }
+
+        /* Progress */
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 7px;
+        }
+
+        .progress-track {
+            height: 6px;
+            background: #d8dadd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #526C83;
+            transition: width 0.2s;
+        }
+
+        /* Stage menu */
+
+        .stage-list {
+            padding: 8px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Menu group */
+
+        .stage-group {
+            margin-bottom: 8px;
+        }
+
+        .group-heading {
+            font-size: 11px;
+            font-weight: bold;
+            color: #777;
+            padding: 12px 8px 7px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .group-heading::after {
+            content: "";
+            display: block;
+            height: 1px;
+            background: #d8d8d8;
+            margin-top: 8px;
+        }
+
+        /* Individual stage */
+
+        .stage-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            gap: 11px;
+            padding: 9px 9px;
+            border: none;
+            background: transparent;
+            color: #444;
+            border-radius: 3px;
+            margin-bottom: 3px;
+            min-height: 42px;
+            position: relative;
+        }
+
+        .stage-item:hover {
+            background: #e1e3e5;
+        }
+
+        .stage-item.active {
+            background: #DCE3E9;
+            color: #304B63;
+            font-weight: bold;
+        }
+
+        .stage-item.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            background: #526C83;
+            border-radius: 2px;
+        }
+
+        /* Number circle */
+
+        .stage-number {
+            width: 25px;
+            height: 25px;
+            min-width: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #bbb;
+            background: #fff;
+            border-radius: 50%;
+            font-size: 11px;
+            color: #555;
+        }
+
+        /* Completed stage */
+
+        .stage-item.completed .stage-number {
+            background: #E0E6E0;
+            border-color: #AAB7AA;
+            color: #405B42;
+            font-weight: bold;
+        }
+
+        .stage-name {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
+        .stage-check {
+            font-size: 12px;
+            color: #55705A;
+            font-weight: bold;
+        }
+
+        /* Collapsed sidebar */
+
+        .sidebar.collapsed .sidebar-top {
+            padding: 12px 8px;
+        }
+
+        .sidebar.collapsed .sidebar-heading {
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .sidebar-heading span,
+        .sidebar.collapsed .progress-area,
+        .sidebar.collapsed .group-heading,
+        .sidebar.collapsed .stage-name,
+        .sidebar.collapsed .stage-check {
+            display: none;
+        }
+
+        .sidebar.collapsed .stage-item {
+            justify-content: center;
+            padding: 8px 0;
+        }
+
+        .sidebar.collapsed .stage-item.active::before {
+            left: 0;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .stage-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            min-width: 0;
+        }
+
+        .stage-top {
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stage-title {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .stage-description {
+            font-size: 14px;
+            color: #777;
+            margin-top: 7px;
+        }
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-container {
+            max-width: 1050px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+            background: white;
+            color: #333;
+        }
+
+        .form-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: 1px solid #526C83;
+            border-color: #526C83;
+        }
+
+        /* =========================
+           FORM ACTIONS
+        ========================= */
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid #ccc;
+            margin-top: 30px;
+            padding-top: 18px;
+        }
+
+        /* =========================
+           FOOTER NAVIGATION
+        ========================= */
+
+        .stage-footer {
+            height: 58px;
+            background: white;
+            border-top: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+        }
+
+        .stage-counter {
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* =========================
+           PRESENTATION MODE
+        ========================= */
+
+        .workspace.presentation .workspace-header,
+        .workspace.presentation .project-info,
+        .workspace.presentation .sidebar,
+        .workspace.presentation .form-actions {
+            display: none;
+        }
+
+        .workspace.presentation .stage-content {
+            padding: 45px 8%;
+        }
+
+        .workspace.presentation .stage-title {
+            font-size: 30px;
+        }
+
+        .workspace.presentation .stage-description {
+            font-size: 17px;
+        }
+
+        .workspace.presentation .form-group label {
+            font-size: 17px;
+        }
+
+        .workspace.presentation .form-group input,
+        .workspace.presentation .form-group textarea,
+        .workspace.presentation .form-group select {
+            font-size: 17px;
+            padding: 13px;
+        }
+
+        .workspace.presentation .stage-footer {
+            height: 70px;
+            padding: 0 8%;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media(max-width: 700px) {
+
+            .page {
+                padding: 15px;
+            }
+
+            .sidebar {
+                width: 230px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .stage-content {
+                padding: 15px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+            .workspace-header {
+                padding: 0 8px;
+            }
+
+            .workspace-title {
+                font-size: 14px;
+            }
+
+            .header-actions {
+                gap: 3px;
+            }
+
+            .header-actions .btn {
+                padding: 7px;
+                font-size: 12px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- MAIN HEADER -->
+
+    <div class="header">
+        Office Project Management System
+    </div>
+
+
+    <!-- PROJECT LIST -->
+
+    <div class="page">
+
+        <div class="page-title">Project List</div>
+
+        <div class="page-subtitle">
+            View and manage all office projects.
+        </div>
+
+        <div class="toolbar">
+
+            <input type="text"
+                   id="projectSearch"
+                   class="search"
+                   placeholder="Search project..."
+                   oninput="searchProjects()">
+
+            <button class="btn btn-primary">
+                + Add New Project
+            </button>
+
+        </div>
+
+        <div class="table-box">
+
+            <table id="projectTable">
+
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Date</th>
+                        <th>Project Name</th>
+                        <th>Project Head</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>1</td>
+                        <td>01-12-2026</td>
+                        <td>
+                            <a class="project-link"
+                               onclick="openProject(0)">
+                                Office Automation Project
+                            </a>
+                        </td>
+                        <td>Mr. Sharma</td>
+                        <td>IT Department</td>
+                        <td><span class="status">In Progress</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>2</td>
+                        <td>25-11-2026</td>
+                        <td>
+                            <a class="project-link"
+                               onclick="openProject(1)">
+                                Data Management System
+                            </a>
+                        </td>
+                        <td>Mr. Verma</td>
+                        <td>Administration</td>
+                        <td><span class="status">Pending</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>3</td>
+                        <td>20-11-2026</td>
+                        <td>
+                            <a class="project-link"
+                               onclick="openProject(2)">
+                                Website Development
+                            </a>
+                        </td>
+                        <td>Mr. Patel</td>
+                        <td>IT Department</td>
+                        <td><span class="status">Under Review</span></td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROJECT WORKSPACE -->
+
+    <div class="workspace" id="workspace">
+
+        <!-- TOP HEADER -->
+
+        <div class="workspace-header">
+
+            <div class="workspace-title">
+                Project Workspace
+            </div>
+
+            <div class="header-actions">
+
+                <button class="btn"
+                        onclick="togglePresentation()">
+                    Presentation
+                </button>
+
+                <button class="btn"
+                        onclick="toggleFullscreen()">
+                    Full Screen
+                </button>
+
+                <button class="btn"
+                        onclick="closeProject()">
+                    Close X
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROJECT INFORMATION -->
+
+        <div class="project-info">
+
+            <div>
+                <strong id="projectName"></strong>
+
+                <div class="project-meta">
+                    <span id="projectCode"></span>
+                    &nbsp; | &nbsp;
+                    <span id="projectHead"></span>
+                </div>
+            </div>
+
+            <span class="status" id="projectStatus">
+                In Progress
+            </span>
+
+        </div>
+
+
+        <!-- WORKSPACE BODY -->
+
+        <div class="workspace-body">
+
+            <!-- LEFT SIDEBAR -->
+
+            <div class="sidebar" id="sidebar">
+
+                <div class="sidebar-top">
+
+                    <div class="sidebar-heading">
+
+                        <span>PROJECT MENU</span>
+
+                        <button class="sidebar-toggle"
+                                onclick="toggleSidebar()"
+                                title="Expand / Collapse">
+                            ⇔
+                        </button>
+
+                    </div>
+
+                    <div class="progress-area">
+
+                        <div class="progress-heading">
+                            <span>PROJECT COMPLETION</span>
+                            <span id="progressText">0 / 15</span>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 id="progressFill">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DYNAMIC STAGE MENU -->
+
+                <div class="stage-list" id="stageList">
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT CONTENT -->
+
+            <div class="stage-content">
+
+                <div class="stage-top">
+
+                    <div class="stage-title"
+                         id="stageTitle">
+                        Project Details
+                    </div>
+
+                    <div class="stage-description"
+                         id="stageDescription">
+                    </div>
+
+                </div>
+
+                <div class="form-container">
+
+                    <form id="stageForm">
+
+                        <div class="form-grid"
+                             id="formFields">
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="button"
+                                    class="btn"
+                                    onclick="cancelStage()">
+                                Cancel
+                            </button>
+
+                            <button type="button"
+                                    class="btn"
+                                    id="saveButton"
+                                    onclick="saveStage()">
+                                Save
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    id="updateButton"
+                                    onclick="updateStage()"
+                                    style="display:none;">
+                                Update
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BOTTOM NAVIGATION -->
+
+        <div class="stage-footer">
+
+            <button class="btn"
+                    onclick="previousStage()">
+                ← Previous
+            </button>
+
+            <div class="stage-counter"
+                 id="stageCounter">
+                Stage 1 of 15
+            </div>
+
+            <button class="btn btn-primary"
+                    onclick="nextStage()">
+                Next →
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        /* =========================
+           PROJECT DATA
+        ========================= */
+
+        const projects = [
+
+            {
+                code: "PRJ-2026-001",
+                name: "Office Automation Project",
+                head: "Mr. Sharma",
+                status: "In Progress"
+            },
+
+            {
+                code: "PRJ-2026-002",
+                name: "Data Management System",
+                head: "Mr. Verma",
+                status: "Pending"
+            },
+
+            {
+                code: "PRJ-2026-003",
+                name: "Website Development",
+                head: "Mr. Patel",
+                status: "Under Review"
+            }
+
+        ];
+
+
+        /* =========================
+           LIFECYCLE GROUPS
+        ========================= */
+
+        const stageGroups = [
+
+            {
+                title: "01  INITIATION",
+                start: 0,
+                end: 3
+            },
+
+            {
+                title: "02  EVALUATION",
+                start: 4,
+                end: 6
+            },
+
+            {
+                title: "03  APPROVAL",
+                start: 7,
+                end: 8
+            },
+
+            {
+                title: "04  EXECUTION",
+                start: 9,
+                end: 12
+            },
+
+            {
+                title: "05  CLOSURE",
+                start: 13,
+                end: 14
+            }
+
+        ];
+
+
+        /* =========================
+           ALL 15 STAGES
+        ========================= */
+
+        const stages = [
+
+            {
+                title: "Project Details",
+                description: "Enter basic project information.",
+                fields: [
+                    ["Project Name", "text"],
+                    ["Project Code", "text"],
+                    ["Project Head", "text"],
+                    ["Department", "text"],
+                    ["Project Start Date", "date"],
+                    ["Expected Completion Date", "date"],
+                    ["Project Description", "textarea"]
+                ]
+            },
+
+            {
+                title: "Project Idea",
+                description: "Record the initial project idea.",
+                fields: [
+                    ["Idea Title", "text"],
+                    ["Submitted By", "text"],
+                    ["Submission Date", "date"],
+                    ["Problem Statement", "textarea"],
+                    ["Proposed Solution", "textarea"],
+                    ["Expected Benefits", "textarea"]
+                ]
+            },
+
+            {
+                title: "Initial Proposal",
+                description: "Record the initial project proposal.",
+                fields: [
+                    ["Proposal Number", "text"],
+                    ["Proposal Date", "date"],
+                    ["Project Objective", "textarea"],
+                    ["Scope of Work", "textarea"],
+                    ["Expected Outcome", "textarea"],
+                    ["Submitted By", "text"]
+                ]
+            },
+
+            {
+                title: "Preliminary Review",
+                description: "Record the initial review and observations.",
+                fields: [
+                    ["Review Date", "date"],
+                    ["Reviewed By", "text"],
+                    ["Review Decision", "select",
+                        ["Pending", "Accepted", "Rejected",
+                         "Further Information Required"]],
+                    ["Observations", "textarea"],
+                    ["Suggestions", "textarea"]
+                ]
+            },
+
+            {
+                title: "Feasibility Study",
+                description: "Evaluate project feasibility.",
+                fields: [
+                    ["Technical Feasibility", "textarea"],
+                    ["Operational Feasibility", "textarea"],
+                    ["Resource Availability", "textarea"],
+                    ["Estimated Duration", "text"],
+                    ["Feasibility Result", "select",
+                        ["Feasible", "Not Feasible",
+                         "Further Study Required"]],
+                    ["Remarks", "textarea"]
+                ]
+            },
+
+            {
+                title: "Detailed Proposal",
+                description: "Enter the detailed project proposal.",
+                fields: [
+                    ["Proposal Reference", "text"],
+                    ["Project Background", "textarea"],
+                    ["Detailed Objectives", "textarea"],
+                    ["Scope and Deliverables", "textarea"],
+                    ["Methodology", "textarea"],
+                    ["Expected Results", "textarea"]
+                ]
+            },
+
+            {
+                title: "Technical Evaluation",
+                description: "Record technical assessment.",
+                fields: [
+                    ["Evaluation Date", "date"],
+                    ["Evaluated By", "text"],
+                    ["Technical Requirements", "textarea"],
+                    ["Technical Assessment", "textarea"],
+                    ["Evaluation Result", "select",
+                        ["Recommended", "Not Recommended",
+                         "Modification Required"]],
+                    ["Comments", "textarea"]
+                ]
+            },
+
+            {
+                title: "Budget & Finance",
+                description: "Record estimated project expenditure.",
+                fields: [
+                    ["Estimated Project Cost", "number"],
+                    ["Equipment Cost", "number"],
+                    ["Manpower Cost", "number"],
+                    ["Other Expenses", "number"],
+                    ["Funding Source", "text"],
+                    ["Financial Remarks", "textarea"]
+                ]
+            },
+
+            {
+                title: "Approval",
+                description: "Record project approval details.",
+                fields: [
+                    ["Approval Authority", "text"],
+                    ["Approval Date", "date"],
+                    ["Approval Reference", "text"],
+                    ["Approval Status", "select",
+                        ["Pending", "Approved", "Rejected",
+                         "Returned for Revision"]],
+                    ["Approved Amount", "number"],
+                    ["Approval Remarks", "textarea"]
+                ]
+            },
+
+            {
+                title: "Project Planning",
+                description: "Define project activities and planning.",
+                fields: [
+                    ["Project Manager", "text"],
+                    ["Team Members", "textarea"],
+                    ["Planned Start Date", "date"],
+                    ["Planned End Date", "date"],
+                    ["Major Milestones", "textarea"],
+                    ["Resource Plan", "textarea"]
+                ]
+            },
+
+            {
+                title: "Implementation",
+                description: "Record actual project execution.",
+                fields: [
+                    ["Implementation Start Date", "date"],
+                    ["Current Activity", "text"],
+                    ["Responsible Person", "text"],
+                    ["Work Completed", "textarea"],
+                    ["Work Pending", "textarea"],
+                    ["Implementation Remarks", "textarea"]
+                ]
+            },
+
+            {
+                title: "Monitoring & Review",
+                description: "Monitor progress and record reviews.",
+                fields: [
+                    ["Review Date", "date"],
+                    ["Reviewed By", "text"],
+                    ["Overall Progress (%)", "number"],
+                    ["Achievements", "textarea"],
+                    ["Issues / Problems", "textarea"],
+                    ["Corrective Actions", "textarea"],
+                    ["Next Review Date", "date"]
+                ]
+            },
+
+            {
+                title: "Testing & Validation",
+                description: "Record testing and validation.",
+                fields: [
+                    ["Testing Start Date", "date"],
+                    ["Testing Conducted By", "text"],
+                    ["Testing Method", "textarea"],
+                    ["Test Results", "textarea"],
+                    ["Validation Status", "select",
+                        ["Pending", "Passed", "Failed",
+                         "Partially Passed"]],
+                    ["Observations", "textarea"]
+                ]
+            },
+
+            {
+                title: "Completion & Closure",
+                description: "Record project completion.",
+                fields: [
+                    ["Actual Completion Date", "date"],
+                    ["Final Deliverables", "textarea"],
+                    ["Completion Status", "select",
+                        ["Pending", "Completed",
+                         "Partially Completed"]],
+                    ["Final Review By", "text"],
+                    ["Lessons Learned", "textarea"],
+                    ["Closure Remarks", "textarea"]
+                ]
+            },
+
+            {
+                title: "Documents & Records",
+                description: "Maintain project documents and records.",
+                fields: [
+                    ["Document Name", "text"],
+                    ["Document Reference Number", "text"],
+                    ["Document Date", "date"],
+                    ["Document Category", "select",
+                        ["Proposal", "Approval", "Technical",
+                         "Financial", "Review", "Other"]],
+                    ["Document Description", "textarea"],
+                    ["File Reference / Path", "text"]
+                ]
+            }
+
+        ];
+
+
+        /* =========================
+           CURRENT VARIABLES
+        ========================= */
+
+        let currentProject = 0;
+
+        let currentStage = 0;
+
+        let savedStages = {};
+
+        let savedKey = "";
+
+
+        /* =========================
+           OPEN PROJECT
+        ========================= */
+
+        function openProject(index) {
+
+            currentProject = index;
+
+            currentStage = 0;
+
+            savedKey = "project_" + projects[index].code;
+
+            savedStages = JSON.parse(
+                localStorage.getItem(savedKey) || "{}"
+            );
+
+            document.getElementById("projectName").textContent =
+                projects[index].name;
+
+            document.getElementById("projectCode").textContent =
+                projects[index].code;
+
+            document.getElementById("projectHead").textContent =
+                "Project Head: " + projects[index].head;
+
+            document.getElementById("projectStatus").textContent =
+                projects[index].status;
+
+            document.getElementById("workspace")
+                .classList.add("open");
+
+            renderStageMenu();
+
+            showStage(0);
+
+        }
+
+
+        /* =========================
+           CLOSE PROJECT
+        ========================= */
+
+        function closeProject() {
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+
+            document.getElementById("workspace")
+                .classList.remove("open");
+
+            document.getElementById("workspace")
+                .classList.remove("presentation");
+
+        }
+
+
+        /* =========================
+           BUILD SIDEBAR MENU
+        ========================= */
+
+        function renderStageMenu() {
+
+            const menu = document.getElementById("stageList");
+
+            menu.innerHTML = "";
+
+            stageGroups.forEach(group => {
+
+                const groupDiv = document.createElement("div");
+
+                groupDiv.className = "stage-group";
+
+                const heading = document.createElement("div");
+
+                heading.className = "group-heading";
+
+                heading.textContent = group.title;
+
+                groupDiv.appendChild(heading);
+
+
+                for (let i = group.start; i <= group.end; i++) {
+
+                    const stage = stages[i];
+
+                    const isSaved = !!savedStages[i];
+
+                    const button = document.createElement("button");
+
+                    button.type = "button";
+
+                    button.className = "stage-item";
+
+                    if (i === currentStage) {
+                        button.classList.add("active");
+                    }
+
+                    if (isSaved) {
+                        button.classList.add("completed");
+                    }
+
+                    const number = document.createElement("span");
+
+                    number.className = "stage-number";
+
+                    number.textContent = isSaved ? "✓" :
+                        String(i + 1).padStart(2, "0");
+
+                    const name = document.createElement("span");
+
+                    name.className = "stage-name";
+
+                    name.textContent = stage.title;
+
+                    const check = document.createElement("span");
+
+                    check.className = "stage-check";
+
+                    check.textContent = isSaved ? "Done" : "";
+
+                    button.appendChild(number);
+
+                    button.appendChild(name);
+
+                    button.appendChild(check);
+
+                    button.title = stage.title;
+
+                    button.onclick = function() {
+                        showStage(i);
+                    };
+
+                    groupDiv.appendChild(button);
+
+                }
+
+                menu.appendChild(groupDiv);
+
+            });
+
+            updateProgress();
+
+        }
+
+
+        /* =========================
+           UPDATE PROGRESS
+        ========================= */
+
+        function updateProgress() {
+
+            const total = stages.length;
+
+            const completed = Object.keys(savedStages).filter(
+                key => savedStages[key] !== null
+            ).length;
+
+            const percentage = (completed / total) * 100;
+
+            document.getElementById("progressText").textContent =
+                completed + " / " + total;
+
+            document.getElementById("progressFill").style.width =
+                percentage + "%";
+
+        }
+
+
+        /* =========================
+           SHOW STAGE
+        ========================= */
+
+        function showStage(index) {
+
+            if (index < 0 || index >= stages.length) {
+                return;
+            }
+
+            currentStage = index;
+
+            const stage = stages[index];
+
+            document.getElementById("stageTitle").textContent =
+                stage.title;
+
+            document.getElementById("stageDescription").textContent =
+                stage.description;
+
+            document.getElementById("stageCounter").textContent =
+                "Stage " + (index + 1) + " of " + stages.length;
+
+            const form = document.getElementById("formFields");
+
+            form.innerHTML = "";
+
+            const savedData = savedStages[index] || {};
+
+
+            stage.fields.forEach((field, fieldIndex) => {
+
+                const label = field[0];
+
+                const type = field[1];
+
+                const fieldId = "field_" + fieldIndex;
+
+                const group = document.createElement("div");
+
+                group.className = "form-group";
+
+                if (type === "textarea") {
+                    group.classList.add("full");
+                }
+
+                const labelElement =
+                    document.createElement("label");
+
+                labelElement.textContent = label;
+
+                labelElement.htmlFor = fieldId;
+
+                let input;
+
+
+                if (type === "textarea") {
+
+                    input = document.createElement("textarea");
+
+                } else if (type === "select") {
+
+                    input = document.createElement("select");
+
+                    const defaultOption =
+                        document.createElement("option");
+
+                    defaultOption.value = "";
+
+                    defaultOption.textContent = "-- Select --";
+
+                    input.appendChild(defaultOption);
+
+                    field[2].forEach(option => {
+
+                        const optionElement =
+                            document.createElement("option");
+
+                        optionElement.value = option;
+
+                        optionElement.textContent = option;
+
+                        input.appendChild(optionElement);
+
+                    });
+
+                } else {
+
+                    input = document.createElement("input");
+
+                    input.type = type;
+
+                }
+
+                input.id = fieldId;
+
+                input.name = fieldId;
+
+                input.value = savedData[fieldId] || "";
+
+                group.appendChild(labelElement);
+
+                group.appendChild(input);
+
+                form.appendChild(group);
+
+            });
+
+
+            const isSaved = !!savedStages[index];
+
+            document.getElementById("saveButton").style.display =
+                isSaved ? "none" : "inline-block";
+
+            document.getElementById("updateButton").style.display =
+                isSaved ? "inline-block" : "none";
+
+
+            renderStageMenu();
+
+            // Bring selected stage into view
+            document.getElementById("stageList")
+                .querySelector(".active")
+                ?.scrollIntoView({
+                    block: "nearest",
+                    behavior: "smooth"
+                });
+
+        }
+
+
+        /* =========================
+           COLLECT FORM DATA
+        ========================= */
+
+        function collectStageData() {
+
+            const data = {};
+
+            stages[currentStage].fields.forEach(
+                (field, index) => {
+
+                    const fieldId = "field_" + index;
+
+                    const input =
+                        document.getElementById(fieldId);
+
+                    data[fieldId] = input.value;
+
+                }
+            );
+
+            return data;
+
+        }
+
+
+        /* =========================
+           SAVE STAGE
+        ========================= */
+
+        function saveStage() {
+
+            const data = collectStageData();
+
+            savedStages[currentStage] = data;
+
+            localStorage.setItem(
+                savedKey,
+                JSON.stringify(savedStages)
+            );
+
+            alert("Stage saved successfully.");
+
+            showStage(currentStage);
+
+        }
+
+
+        /* =========================
+           UPDATE STAGE
+        ========================= */
+
+        function updateStage() {
+
+            const data = collectStageData();
+
+            savedStages[currentStage] = data;
+
+            localStorage.setItem(
+                savedKey,
+                JSON.stringify(savedStages)
+            );
+
+            alert("Stage updated successfully.");
+
+            showStage(currentStage);
+
+        }
+
+
+        /* =========================
+           CANCEL STAGE
+        ========================= */
+
+        function cancelStage() {
+
+            showStage(currentStage);
+
+        }
+
+
+        /* =========================
+           PREVIOUS / NEXT
+        ========================= */
+
+        function previousStage() {
+
+            if (currentStage > 0) {
+                showStage(currentStage - 1);
+            }
+
+        }
+
+
+        function nextStage() {
+
+            if (currentStage < stages.length - 1) {
+                showStage(currentStage + 1);
+            }
+
+        }
+
+
+        /* =========================
+           COLLAPSE SIDEBAR
+        ========================= */
+
+        function toggleSidebar() {
+
+            document.getElementById("sidebar")
+                .classList.toggle("collapsed");
+
+        }
+
+
+        /* =========================
+           FULL SCREEN
+        ========================= */
+
+        function toggleFullscreen() {
+
+            const workspace =
+                document.getElementById("workspace");
+
+            if (!document.fullscreenElement) {
+
+                workspace.requestFullscreen().catch(function() {
+                    alert("Full screen is not available.");
+                });
+
+            } else {
+
+                document.exitFullscreen();
+
+            }
+
+        }
+
+
+        /* =========================
+           PRESENTATION MODE
+        ========================= */
+
+        function togglePresentation() {
+
+            document.getElementById("workspace")
+                .classList.toggle("presentation");
+
+        }
+
+
+        /* =========================
+           KEYBOARD NAVIGATION
+        ========================= */
+
+        document.addEventListener("keydown", function(event) {
+
+            const workspace =
+                document.getElementById("workspace");
+
+            if (!workspace.classList.contains("open")) {
+                return;
+            }
+
+            const tag = event.target.tagName;
+
+            if (
+                tag === "INPUT" ||
+                tag === "TEXTAREA" ||
+                tag === "SELECT"
+            ) {
+                return;
+            }
+
+            if (event.key === "ArrowRight") {
+
+                event.preventDefault();
+
+                nextStage();
+
+            }
+
+            if (event.key === "ArrowLeft") {
+
+                event.preventDefault();
+
+                previousStage();
+
+            }
+
+            if (event.key === "Escape") {
+
+                if (workspace.classList.contains("presentation")) {
+
+                    togglePresentation();
+
+                } else if (document.fullscreenElement) {
+
+                    // Browser handles full-screen exit.
+
+                } else {
+
+                    closeProject();
+
+                }
+
+            }
+
+        });
+
+
+        /* =========================
+           PROJECT SEARCH
+        ========================= */
+
+        function searchProjects() {
+
+            const value =
+                document.getElementById("projectSearch")
+                .value.toLowerCase();
+
+            const rows =
+                document.querySelectorAll(
+                    "#projectTable tbody tr"
+                );
+
+            rows.forEach(row => {
+
+                row.style.display =
+                    row.textContent.toLowerCase().includes(value)
+                    ? ""
+                    : "none";
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>
