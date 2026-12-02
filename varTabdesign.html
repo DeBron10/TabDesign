@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Review</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #405f7a;
+            --primary-dark: #304b63;
+            --primary-light: #eaf0f5;
+            --secondary: #66717c;
+            --secondary-dark: #515b65;
+            --secondary-light: #f0f2f4;
+            --success: #287a4b;
+            --success-light: #e8f4ec;
+            --warning: #a66b16;
+            --warning-light: #fff4df;
+            --danger: #b33c3c;
+            --danger-light: #fbecec;
+            --border: #dce1e6;
+            --text: #303943;
+            --muted: #77838e;
+            --surface: #ffffff;
+            --sidebar: #f0f2f4;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f3f5;
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background .15s, border-color .15s;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--secondary-dark);
+            border-color: #cbd2d9;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--secondary-light);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #20623c;
+        }
+
+        .btn-warning {
+            background: var(--warning-light);
+            color: #89570e;
+            border-color: #e9c98f;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #f8e9c9;
+        }
+
+        .btn-info {
+            background: #e7f3f8;
+            color: #1f5c78;
+            border-color: #b7d7e6;
+        }
+
+        .btn-info:hover:not(:disabled) {
+            background: #d5eaf3;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #922e2e;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #7ba5ca;
+            outline-offset: 2px;
+        }
+
+        /* DEMO PAGE */
+
+        .open-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .open-btn {
+            padding: 12px 22px;
+            background: var(--primary);
+            color: white;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .open-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* MODAL */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, .45);
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-window {
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* SUBPROJECT DETAILS OVERLAY */
+
+        .subproject-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(25, 33, 42, 0.65);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .subproject-overlay.open {
+            display: flex;
+        }
+
+        .subproject-dialog {
+            width: 100%;
+            max-width: 1240px;
+            max-height: 92vh;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .subproject-header {
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .subproject-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subproject-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #303d49;
+        }
+
+        .subproject-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .subproject-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .subproject-footer {
+            padding: 10px 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        /* HEADER */
+
+        .modal-header {
+            min-height: 66px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .project-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .project-code {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 7px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .project-name {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .close-btn {
+            font-size: 23px;
+            border: 0;
+            background: none;
+            color: #555;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            background: white;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            min-width: 255px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: width .2s, min-width .2s;
+            overflow: hidden;
+        }
+
+        .sidebar-top {
+            height: 52px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--muted);
+            letter-spacing: .5px;
+        }
+
+        .collapse-btn {
+            background: white;
+            border: 1px solid #ccd3d9;
+            border-radius: 3px;
+            padding: 5px 9px;
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            min-height: 43px;
+            margin-bottom: 4px;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            background: transparent;
+            color: #475563;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .nav-item:hover {
+            background: #e5e9ed;
+        }
+
+        .nav-item.active {
+            background: white;
+            border-color: #ccd5dd;
+            color: var(--primary-dark);
+            font-weight: bold;
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-number {
+            width: 25px;
+            height: 25px;
+            min-width: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #cbd2d9;
+            border-radius: 3px;
+            font-size: 11px;
+            background: white;
+        }
+
+        .nav-item.active .nav-number {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .nav-text {
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        .workspace.collapsed .sidebar {
+            width: 58px;
+            min-width: 58px;
+        }
+
+        .workspace.collapsed .sidebar-label,
+        .workspace.collapsed .nav-text {
+            display: none;
+        }
+
+        .workspace.collapsed .sidebar-top {
+            justify-content: center;
+            padding: 5px;
+        }
+
+        .workspace.collapsed .nav-item {
+            justify-content: center;
+            padding: 8px 4px;
+        }
+
+        .workspace.collapsed .nav-number {
+            width: 30px;
+            height: 30px;
+        }
+
+        /* CONTENT */
+
+        .content-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: white;
+        }
+
+        .content-toolbar {
+            min-height: 48px;
+            padding: 8px 18px;
+            border-bottom: 1px solid #e1e5e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .section-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .content-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 22px;
+            background: white;
+        }
+
+        /* PAGES */
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .section-heading {
+            font-size: 21px;
+            font-weight: bold;
+            margin: 0 0 7px;
+            color: #303d49;
+        }
+
+        .section-description {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0 0 20px;
+            line-height: 1.5;
+        }
+
+        /* SUMMARY CARDS */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            border: 1px solid #e0e4e8;
+            padding: 13px;
+            border-radius: 4px;
+            min-width: 0;
+            background: white;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #344454;
+            overflow-wrap: anywhere;
+        }
+
+        /* TABLE TOOLBAR */
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0 10px;
+            flex-wrap: wrap;
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #455564;
+        }
+
+        .table-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .table-search,
+        .page-size {
+            padding: 8px 10px;
+            border: 1px solid #d2d9df;
+            border-radius: 4px;
+            font-size: 12px;
+            background: white;
+            color: var(--text);
+        }
+
+        .table-search {
+            width: 220px;
+            max-width: 100%;
+        }
+
+        .table-search:focus,
+        .page-size:focus {
+            border-color: var(--primary);
+        }
+
+        /* TABLE */
+
+        .table-container {
+            width: 100%;
+            max-height: 480px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: white;
+            position: relative;
+            scrollbar-width: thin;
+            scrollbar-color: #aab4bd #eef0f2;
+        }
+
+        .data-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+            table-layout: auto;
+        }
+
+        .data-table th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #edf1f4;
+            color: #344656;
+            font-weight: bold;
+            text-align: left;
+            padding: 12px 13px;
+            border-bottom: 1px solid #cfd7de;
+            border-right: 1px solid #dce1e6;
+            white-space: nowrap;
+            min-width: 110px;
+        }
+
+        .data-table td {
+            padding: 11px 13px;
+            border-bottom: 1px solid #e7eaed;
+            border-right: 1px solid #edf0f2;
+            color: #46525e;
+            vertical-align: top;
+            min-width: 110px;
+            max-width: 280px;
+            line-height: 1.5;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f0f4f7;
+        }
+
+        /* STICKY FIRST COLUMN */
+
+        .data-table th:first-child,
+        .data-table td:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background: #f5f7f8;
+            min-width: 85px;
+            max-width: 130px;
+            font-weight: 600;
+        }
+
+        .data-table th:first-child {
+            z-index: 7;
+            background: #e6ebef;
+        }
+
+        /* PAGINATION */
+
+        .table-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .pagination-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pagination-actions .btn {
+            padding: 6px 10px;
+        }
+
+        /* STATUS LABELS */
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            background: #edf2f5;
+            color: #455d71;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .status.green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .status.orange {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .status.red {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .status.blue {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        /* FOOTER */
+
+        .modal-footer {
+            min-height: 55px;
+            padding: 8px 18px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .footer-counter {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* PRESENTATION */
+
+        .modal-window.presentation .modal-header,
+        .modal-window.presentation .sidebar,
+        .modal-window.presentation .content-toolbar,
+        .modal-window.presentation .modal-footer {
+            display: none !important;
+        }
+
+        .modal-window.presentation .content-area {
+            width: 100%;
+        }
+
+        .modal-window.presentation .content-scroll {
+            padding: 35px 5%;
+        }
+
+        .modal-window.presentation .section-heading {
+            font-size: 30px;
+        }
+
+        .modal-window.presentation .section-description {
+            font-size: 16px;
+        }
+
+        .modal-window.presentation .data-table {
+            font-size: 15px;
+        }
+
+        .modal-window.presentation .data-table th,
+        .modal-window.presentation .data-table td {
+            padding: 14px 16px;
+        }
+
+        .modal-window.presentation .table-container {
+            max-height: calc(100vh - 190px);
+        }
+
+        .presentation-banner {
+            display: none;
+        }
+
+        .modal-window.presentation .presentation-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 5%;
+            background: #f1f3f5;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .presentation-banner-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Scale Subproject Modal cleanly when opened during Presentation Mode */
+        .modal.ppt-mode-active .subproject-dialog {
+            max-width: 92vw;
+            max-height: 92vh;
+        }
+
+        .modal.ppt-mode-active .subproject-title {
+            font-size: 20px;
+        }
+
+        .modal.ppt-mode-active .subproject-dialog .data-table {
+            font-size: 15px;
+        }
+
+        .modal.ppt-mode-active .subproject-dialog .data-table th,
+        .modal.ppt-mode-active .subproject-dialog .data-table td {
+            padding: 13px 15px;
+        }
+
+        .presentation-controls {
+            display: none;
+        }
+
+        .modal-window.presentation .presentation-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            position: fixed;
+            bottom: 18px;
+            right: 20px;
+            z-index: 1100;
+            background: rgba(40, 50, 60, .93);
+            padding: 9px;
+            border-radius: 4px;
+        }
+
+        .presentation-controls button {
+            background: transparent;
+            border: 1px solid #89939c;
+            color: white;
+            border-radius: 3px;
+            padding: 7px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .presentation-controls button:hover {
+            background: #596875;
+        }
+
+        .presentation-controls button.hud-subproject-btn {
+            background: var(--warning-light);
+            border-color: #e9c98f;
+            color: #89570e;
+            font-weight: 600;
+        }
+
+        .presentation-controls button.hud-subproject-btn:hover {
+            background: #f8e9c9;
+        }
+
+        .presentation-controls button.hud-chart-btn {
+            background: #e7f3f8;
+            border-color: #b7d7e6;
+            color: #1f5c78;
+            font-weight: 600;
+        }
+
+        .presentation-controls button.hud-chart-btn:hover {
+            background: #d5eaf3;
+        }
+
+        .presentation-controls span {
+            color: white;
+            font-size: 12px;
+            padding: 0 5px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 215px;
+                min-width: 215px;
+            }
+
+            .project-name {
+                font-size: 14px;
+            }
+
+            .subproject-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 650px) {
+            .modal-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            .project-heading {
+                width: 100%;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .project-name {
+                font-size: 13px;
+            }
+
+            .workspace.collapsed .sidebar,
+            .sidebar {
+                width: 55px;
+                min-width: 55px;
+            }
+
+            .sidebar-label,
+            .nav-text {
+                display: none;
+            }
+
+            .sidebar-top {
+                justify-content: center;
+                padding: 5px;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 7px 3px;
+            }
+
+            .nav-number {
+                width: 28px;
+                height: 28px;
+            }
+
+            .info-grid,
+            .subproject-summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-scroll {
+                padding: 12px;
+            }
+
+            .content-toolbar {
+                padding: 8px 12px;
+            }
+
+            .table-search {
+                width: 100%;
+            }
+
+            .table-tools {
+                width: 100%;
+            }
+
+            .table-tools input {
+                flex: 1;
+            }
+
+            .modal-footer {
+                padding: 8px 10px;
+            }
+
+            .subproject-overlay {
+                padding: 10px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .header-actions .btn {
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+
+            .section-heading {
+                font-size: 19px;
+            }
+
+            .presentation-controls {
+                right: 8px !important;
+                bottom: 8px !important;
+            }
+        }
+
+        @media print {
+
+            .modal-header,
+            .sidebar,
+            .content-toolbar,
+            .modal-footer,
+            .presentation-controls {
+                display: none !important;
+            }
+
+            .content-scroll {
+                overflow: visible;
+            }
+
+            .table-container {
+                max-height: none;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="open-page">
+        <button class="open-btn" onclick="openModal()">
+            Open Project Review
+        </button>
+    </div>
+
+    <div class="modal" id="projectModal">
+        <div class="modal-window" id="modalWindow">
+
+            <div class="modal-header">
+                <div class="project-heading">
+                    <span class="project-code">PRJ-2026-042</span>
+                    <h2 class="project-name">
+                        Autonomous Navigation &amp; Sensor Fusion System
+                    </h2>
+                </div>
+
+                <div class="header-actions">
+                    <button type="button" class="btn btn-warning" onclick="openSubprojectModal()">Subproject
+                        Details</button>
+                    <button type="button" class="btn btn-info" onclick="openGanttChartTab()">Gantt Chart</button>
+                    <button type="button" class="btn btn-info" onclick="openPertChartTab()">PERT Chart</button>
+                    <button type="button" class="btn btn-secondary" onclick="previousTab()">← Previous</button>
+                    <button type="button" class="btn btn-secondary" id="headerCounter">1 / 13</button>
+                    <button type="button" class="btn btn-secondary" onclick="nextTab()">Next →</button>
+                    <button type="button" class="btn btn-secondary" onclick="toggleFullScreen()">Full Screen</button>
+                    <button type="button" class="btn btn-primary" onclick="startPresentation()">Presentation</button>
+                    <button type="button" class="close-btn" onclick="closeModal()" aria-label="Close">×</button>
+                </div>
+            </div>
+
+            <div class="workspace" id="workspace">
+
+                <aside class="sidebar">
+                    <div class="sidebar-top">
+                        <span class="sidebar-label">PROJECT SECTIONS</span>
+                        <button class="collapse-btn" onclick="toggleSidebar()" title="Collapse sidebar">⇔</button>
+                    </div>
+                    <div class="sidebar-menu" id="sidebarMenu"></div>
+                </aside>
+
+                <main class="content-area">
+                    <div class="content-toolbar">
+                        <span class="breadcrumb" id="breadcrumb">01 / Project Details</span>
+                        <span class="section-count" id="sectionCount">Section 1 of 13</span>
+                    </div>
+
+                    <!-- PRESENTATION TOP BANNER WITH SUBPROJECT, GANTT & PERT BUTTONS -->
+                    <div class="presentation-banner">
+                        <span>PRJ-2026-042 | Autonomous Navigation &amp; Sensor Fusion System</span>
+                        <div class="presentation-banner-right">
+                            <button type="button" class="btn btn-warning" onclick="openSubprojectModal()">
+                                Subproject Details
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="openGanttChartTab()">
+                                Gantt Chart
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="openPertChartTab()">
+                                PERT Chart
+                            </button>
+                            <span id="presentationCounter">1 / 13</span>
+                        </div>
+                    </div>
+
+                    <div class="content-scroll" id="contentScroll">
+                        <div id="pages"></div>
+                    </div>
+                </main>
+            </div>
+
+            <div class="modal-footer">
+                <span class="footer-counter" id="footerCounter">Section 1 of 13</span>
+                <div class="footer-actions">
+                    <button class="btn btn-secondary" onclick="previousTab()">← Previous</button>
+                    <button class="btn btn-primary" onclick="nextTab()">Next →</button>
+                </div>
+            </div>
+
+            <!-- PRESENTATION FLOATING HUD WITH SUBPROJECT, GANTT & PERT BUTTONS -->
+            <div class="presentation-controls">
+                <button type="button" class="hud-subproject-btn" onclick="openSubprojectModal()"
+                    aria-label="Subproject Details">
+                    Subproject Details
+                </button>
+                <button type="button" class="hud-chart-btn" onclick="openGanttChartTab()" aria-label="Open Gantt Chart">
+                    Gantt Chart
+                </button>
+                <button type="button" class="hud-chart-btn" onclick="openPertChartTab()" aria-label="Open PERT Chart">
+                    PERT Chart
+                </button>
+                <button type="button" onclick="previousTab()" aria-label="Previous section">←</button>
+                <span id="presentationHud">1 / 13</span>
+                <button type="button" onclick="nextTab()" aria-label="Next section">→</button>
+                <button type="button" onclick="exitPresentation()">Exit</button>
+            </div>
+
+        </div>
+
+        <!-- CITY-WISE SUBPROJECT DETAILS MODAL (READ-ONLY) -->
+        <div class="subproject-overlay" id="subprojectModal" onclick="handleSubprojectBackdrop(event)">
+            <div class="subproject-dialog" role="dialog" aria-modal="true" aria-labelledby="subprojectModalTitle">
+                <div class="subproject-header">
+                    <div class="subproject-title-wrap">
+                        <span class="project-code">PRJ-2026-042</span>
+                        <h3 class="subproject-title" id="subprojectModalTitle">City-wise Subproject Details (Read-Only)
+                        </h3>
+                    </div>
+                    <button class="close-btn" onclick="closeSubprojectModal()"
+                        aria-label="Close Subproject Details">×</button>
+                </div>
+
+                <div class="subproject-body">
+                    <div class="subproject-summary-grid">
+                        <div class="info-card">
+                            <div class="info-label">Total Cities Covered</div>
+                            <div class="info-value">8 Cities</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Total Subprojects</div>
+                            <div class="info-value">8 Active Subprojects</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Combined Subproject Outlay</div>
+                            <div class="info-value">₹145.00 Lakhs</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Overall City Progress</div>
+                            <div class="info-value"><span class="status green">81.6% Utilized</span></div>
+                        </div>
+                    </div>
+
+                    <div class="table-toolbar">
+                        <span class="table-title">City-wise Subproject Breakdown</span>
+                        <div class="table-tools">
+                            <select class="page-size" id="cityFilterSelect" onchange="filterSubprojects()"
+                                aria-label="Filter by city">
+                                <option value="ALL">All Cities</option>
+                                <option value="Pune">Pune</option>
+                                <option value="Bengaluru">Bengaluru</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Kolkata">Kolkata</option>
+                            </select>
+                            <input class="table-search" id="subprojectSearchInput" type="search"
+                                oninput="filterSubprojects()" placeholder="Search subproject, lead, status..."
+                                aria-label="Search subproject records">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="subprojectTable">
+                            <thead>
+                                <tr>
+                                    <th>City</th>
+                                    <th>Subproject ID</th>
+                                    <th>Subproject Title</th>
+                                    <th>Nodal Centre / Lab</th>
+                                    <th>City Lead</th>
+                                    <th>Sanctioned Cost</th>
+                                    <th>Expenditure</th>
+                                    <th>Physical Progress</th>
+                                    <th>PDC Date</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subprojectTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="subproject-footer">
+                    <span id="subprojectCountText">Showing 8 of 8 city-wise subprojects</span>
+                    <button class="btn btn-secondary" onclick="closeSubprojectModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =================================================
+           CITY-WISE SUBPROJECT DATA (READ-ONLY)
+        ================================================= */
+
+        const citySubprojects = [
+            {
+                city: "Pune",
+                id: "SUB-PUN-01",
+                title: "Core Multi-Sensor Fusion & Edge Compute Integration",
+                centre: "Centre for Robotics & Intelligent Systems, Pune",
+                lead: "Dr. Rajesh Kulkarni",
+                sanctioned: "₹32.00 Lakhs",
+                expenditure: "₹27.80 Lakhs",
+                progress: "88%",
+                pdc: "14 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "Central integration hub; outdoor trials underway"
+            },
+            {
+                city: "Bengaluru",
+                id: "SUB-BLR-02",
+                title: "Real-Time SLAM & Path Planning Algorithm Suite",
+                centre: "Autonomous Software & AI Lab, Bengaluru",
+                lead: "Ms. Ananya Deshmukh",
+                sanctioned: "₹24.00 Lakhs",
+                expenditure: "₹20.40 Lakhs",
+                progress: "85%",
+                pdc: "14 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "HIL simulation benchmarks completed"
+            },
+            {
+                city: "Hyderabad",
+                id: "SUB-HYD-03",
+                title: "Tactical-Grade IMU & GNSS Calibration Unit",
+                centre: "Inertial Systems & Navigation Centre, Hyderabad",
+                lead: "Mr. Vikram Singh",
+                sanctioned: "₹21.50 Lakhs",
+                expenditure: "₹18.10 Lakhs",
+                progress: "80%",
+                pdc: "14 Mar 2027",
+                status: "Extension Sought",
+                badgeClass: "orange",
+                remarks: "Awaiting final thermal chamber calibration"
+            },
+            {
+                city: "Chennai",
+                id: "SUB-CHN-04",
+                title: "Ruggedized IP67 Enclosure & Thermal Management",
+                centre: "Mechanical & Environmental Test Facility, Chennai",
+                lead: "Ms. Kavita Rao",
+                sanctioned: "₹16.00 Lakhs",
+                expenditure: "₹13.20 Lakhs",
+                progress: "82%",
+                pdc: "14 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "Vibration and ingress testing passed"
+            },
+            {
+                city: "Delhi",
+                id: "SUB-DEL-05",
+                title: "Standardization, Safety Compliance & Field Trials",
+                centre: "National Validation & Trials Directorate, Delhi",
+                lead: "Mr. Amit Sharma",
+                sanctioned: "₹14.50 Lakhs",
+                expenditure: "₹10.90 Lakhs",
+                progress: "75%",
+                pdc: "14 Jul 2027",
+                status: "In Progress",
+                badgeClass: "blue",
+                remarks: "Range slots booked for winter validation"
+            },
+            {
+                city: "Ahmedabad",
+                id: "SUB-AMD-06",
+                title: "Optical & Stereo Vision Camera Payload Calibration",
+                centre: "Electro-Optics & Vision Lab, Ahmedabad",
+                lead: "Ms. Neha Patil",
+                sanctioned: "₹13.00 Lakhs",
+                expenditure: "₹10.50 Lakhs",
+                progress: "81%",
+                pdc: "14 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "Low-light stereo disparity module delivered"
+            },
+            {
+                city: "Mumbai",
+                id: "SUB-MUM-07",
+                title: "Power Conditioning & Battery Endurance Subsystem",
+                centre: "Power Electronics & Energy Systems Unit, Mumbai",
+                lead: "Mr. Arjun Mehta",
+                sanctioned: "₹12.50 Lakhs",
+                expenditure: "₹9.40 Lakhs",
+                progress: "76%",
+                pdc: "14 Feb 2027",
+                status: "In Progress",
+                badgeClass: "blue",
+                remarks: "Endurance currently at 5.5 hrs vs 6.0 hrs target"
+            },
+            {
+                city: "Kolkata",
+                id: "SUB-KOL-08",
+                title: "Telemetry Ground Control Station & Data Logger",
+                centre: "Communications & Telemetry Wing, Kolkata",
+                lead: "Ms. Sneha Joshi",
+                sanctioned: "₹11.50 Lakhs",
+                expenditure: "₹8.10 Lakhs",
+                progress: "72%",
+                pdc: "14 Mar 2027",
+                status: "Delayed",
+                badgeClass: "red",
+                remarks: "RF transceiver delivery delayed by vendor"
+            }
+        ];
+
+        /* =================================================
+           PROJECT SECTIONS
+        ================================================= */
+
+        const sections = [
+            {
+                name: "Project Details",
+                description: "General project information, objectives and current status.",
+                columns: ["Field", "Project Information"],
+                rows: [
+                    ["Project Title", "Autonomous Navigation & Sensor Fusion System"],
+                    ["Project Manager", "Dr. Rajesh Kulkarni"],
+                    ["Project Category", "Technology Development"],
+                    ["Objective", "Develop a real-time multi-sensor fusion and autonomous navigation system."],
+                    ["Scope", "Integration of LiDAR, IMU and stereo vision with embedded computing hardware."],
+                    ["Start Date", "15 January 2025"],
+                    ["Expected Completion", "14 January 2027"],
+                    ["Sanctioned Cost", "₹145.00 Lakhs"],
+                    ["Expenditure", "₹118.40 Lakhs"],
+                    ["Project Status", "Ongoing - On Track"]
+                ]
+            },
+            {
+                name: "Project Team",
+                description: "Project leadership, manpower and responsibility allocation.",
+                columns: ["Employee ID", "Name", "Designation", "Responsibility", "Allocation", "Joining Date", "Availability", "Remarks"],
+                rows: []
+            },
+            {
+                name: "Deliverables & Scope",
+                description: "Planned deliverables, scope changes and technical outcomes.",
+                columns: ["Deliverable ID", "Description", "Target Date", "Actual Date", "Responsible Person", "Target TRL", "Current TRL", "Status", "Completion", "Evidence", "Remarks"],
+                rows: [
+                    ["D-001", "Sensor integration prototype", "30 Jun 2025", "28 Jun 2025", "Ananya Deshmukh", "4", "4", "Completed", "100%", "Test report", "Accepted"],
+                    ["D-002", "Navigation algorithm development", "30 Jun 2026", "-", "Priya Nair", "5", "4", "In Progress", "75%", "Simulation report", "Testing ongoing"],
+                    ["D-003", "System integration", "30 Sep 2026", "-", "Technical Lead", "5", "4", "In Progress", "65%", "Integration report", "Ongoing"],
+                    ["D-004", "Field validation", "15 Dec 2026", "-", "Project Team", "6", "4", "Pending", "20%", "Trial report", "Planned"]
+                ]
+            },
+            {
+                name: "Milestones & Schedule",
+                description: "Project schedule, milestone tracking and completion status.",
+                columns: ["Milestone ID", "Description", "Planned Start", "Planned End", "Actual Start", "Actual End", "Duration", "Dependency", "Responsible Person", "Progress", "Status", "Delay Days", "Remarks"],
+                rows: [
+                    ["M-001", "System design and architecture", "Jan 2025", "Mar 2025", "Jan 2025", "Mar 2025", "3 Months", "Project Start", "Project Lead", "100%", "Completed", "0", "Completed on time"],
+                    ["M-002", "Sensor integration and testing", "Apr 2025", "Dec 2025", "Apr 2025", "Nov 2025", "9 Months", "M-001", "Technical Lead", "100%", "Completed", "0", "Completed early"],
+                    ["M-003", "Navigation algorithm", "Jan 2026", "Jun 2026", "Jan 2026", "-", "6 Months", "M-002", "Research Fellow", "75%", "In Progress", "0", "Testing ongoing"],
+                    ["M-004", "Field testing", "Jul 2026", "Dec 2026", "-", "-", "6 Months", "M-003", "Project Team", "20%", "Pending", "0", "Planned"]
+                ]
+            },
+            {
+                name: "Project Documents",
+                description: "Project records, approvals, reports and supporting documents.",
+                columns: ["Document ID", "Document Name", "Document Type", "Version", "Submission Date", "Submitted By", "Reviewed By", "Approval Date", "Approval Status", "Confidentiality", "Remarks"],
+                rows: [
+                    ["DOC-001", "Detailed Project Report", "Project Report", "1.0", "10 Jan 2025", "Project Lead", "Review Committee", "15 Jan 2025", "Approved", "Internal", "Final copy"],
+                    ["DOC-002", "Technical Progress Report", "Progress Report", "2.0", "15 Oct 2026", "Technical Lead", "Project Manager", "-", "Under Review", "Internal", "Awaiting review"],
+                    ["DOC-003", "Financial Statement", "Finance", "1.0", "20 Oct 2026", "Finance Team", "Project Manager", "25 Oct 2026", "Approved", "Internal", "Verified"],
+                    ["DOC-004", "Testing Report", "Technical Report", "1.0", "10 Nov 2026", "Technical Team", "Technical Lead", "-", "Pending", "Internal", "Under preparation"]
+                ]
+            },
+            {
+                name: "Budget & Utilization",
+                description: "Financial allocation, releases and expenditure tracking.",
+                columns: ["Budget Head", "Sanctioned", "Released", "Expenditure", "Committed", "Balance", "Utilization", "Financial Year", "Remarks"],
+                rows: [
+                    ["Equipment", "80.00", "80.00", "74.50", "2.00", "3.50", "93.1%", "2026-27", "Within allocation"],
+                    ["Manpower", "35.00", "30.00", "24.20", "3.00", "2.80", "80.7%", "2026-27", "Within allocation"],
+                    ["Travel", "10.00", "8.00", "5.20", "1.00", "1.80", "65%", "2026-27", "Within allocation"],
+                    ["Consumables", "20.00", "15.00", "12.50", "1.00", "1.50", "83.3%", "2026-27", "Within allocation"]
+                ]
+            },
+            {
+                name: "Cost Enhancement",
+                description: "Additional financial requirements and justification.",
+                columns: ["Request ID", "Budget Head", "Original Amount", "Additional Amount", "Revised Amount", "Justification", "Submitted Date", "Reviewed By", "Approval Status", "Remarks"],
+                rows: [
+                    ["CE-001", "Equipment", "80.00", "12.00", "92.00", "Additional procurement cost due to price variation.", "10 Oct 2026", "Finance Team", "Under Review", "Pending decision"],
+                    ["CE-002", "Consumables", "20.00", "3.50", "23.50", "Additional testing material required.", "12 Oct 2026", "Project Manager", "Pending", "Awaiting review"]
+                ]
+            },
+            {
+                name: "PDC Extension",
+                description: "Completion date extension requests and supporting reasons.",
+                columns: ["Request ID", "Original Date", "Proposed Date", "Extension Period", "Reason", "Impact", "Additional Cost", "Submitted By", "Review Status", "Decision Date", "Remarks"],
+                rows: [
+                    ["EXT-001", "14 Jan 2027", "14 Jul 2027", "6 Months", "Delay in delivery of critical equipment.", "Field testing delayed", "Nil", "Project Lead", "Under Review", "-", "Pending decision"]
+                ]
+            },
+            {
+                name: "Procurement & Equipment",
+                description: "Purchase orders, procurement progress and equipment details.",
+                columns: ["PO Number", "Equipment Description", "Vendor", "Quantity", "Unit Cost", "Total Cost", "Order Date", "Expected Delivery", "Actual Delivery", "Inspection Status", "Payment Status", "PO Status", "Remarks"],
+                rows: [
+                    ["PO-2025-112", "3D Solid-State LiDAR Sensor Unit", "OptoSense Technologies", "1", "38.50", "38.50", "12 Aug 2025", "18 Sep 2025", "18 Sep 2025", "Accepted", "Paid", "Completed", "Received in good condition"],
+                    ["PO-2025-189", "Jetson AGX Orin Development Kits", "Apex Compute Solutions", "4", "3.55", "14.20", "15 Sep 2025", "05 Oct 2025", "05 Oct 2025", "Accepted", "Paid", "Completed", "All units received"],
+                    ["PO-2026-012", "Industrial Camera", "Vision Systems", "2", "2.50", "5.00", "10 Jan 2026", "15 Mar 2026", "-", "Pending", "Pending", "In Progress", "Awaiting delivery"]
+                ]
+            },
+            {
+                name: "Risks & Mitigation",
+                description: "Risk identification, impact analysis and mitigation tracking.",
+                columns: ["Risk ID", "Risk Description", "Category", "Probability", "Impact", "Risk Level", "Mitigation Plan", "Owner", "Identified Date", "Target Date", "Current Status", "Residual Risk", "Remarks"],
+                rows: [
+                    ["R-001", "Delay in delivery of imported sensor equipment.", "Procurement", "Medium", "High", "High", "Identify alternative suppliers and monitor delivery milestones.", "Procurement Lead", "10 Aug 2026", "30 Dec 2026", "Open", "Medium", "Monitoring ongoing"],
+                    ["R-002", "Hardware compatibility issue.", "Technical", "Medium", "Medium", "Medium", "Conduct compatibility testing.", "Technical Lead", "10 Sep 2026", "20 Dec 2026", "In Progress", "Low", "Under monitoring"]
+                ]
+            },
+            {
+                name: "Issues & Bottlenecks",
+                description: "Active issues, ownership, resolution plans and escalation.",
+                columns: ["Issue ID", "Issue Description", "Category", "Priority", "Reported Date", "Reported By", "Assigned To", "Resolution Plan", "Target Date", "Actual Resolution", "Status", "Escalation", "Remarks"],
+                rows: [
+                    ["I-001", "Integration delay due to hardware compatibility issue.", "Technical", "High", "10 Nov 2026", "Technical Team", "Technical Lead", "Conduct compatibility testing and revise interface configuration.", "15 Dec 2026", "-", "Open", "Project Manager", "Under monitoring"],
+                    ["I-002", "Delay in vendor response.", "Procurement", "Medium", "12 Nov 2026", "Procurement Team", "Procurement Lead", "Follow up with vendor.", "20 Dec 2026", "-", "In Progress", "Project Manager", "Follow-up ongoing"]
+                ]
+            },
+            {
+                name: "Progress & KPIs",
+                description: "Technical progress, performance indicators and project achievements.",
+                columns: ["KPI ID", "Performance Indicator", "Unit", "Baseline", "Target", "Actual", "Previous Value", "Current Value", "Measurement Date", "Frequency", "Responsible Person", "Achievement", "Status", "Remarks"],
+                rows: [
+                    ["KPI-001", "Navigation accuracy", "Metres", "5.0", "1.0", "1.4", "2.0", "1.4", "15 Nov 2026", "Monthly", "Technical Lead", "85%", "On Track", "Further validation planned"],
+                    ["KPI-002", "System uptime", "Percentage", "80", "99", "96", "92", "96", "15 Nov 2026", "Monthly", "Technical Team", "96%", "On Track", "Improving"]
+                ]
+            },
+            {
+                name: "Review Minutes & Sign-off",
+                description: "Review meetings, decisions, action points and approval records.",
+                columns: ["Meeting ID", "Meeting Date", "Meeting Type", "Chairperson", "Participants", "Agenda", "Key Discussions", "Major Decisions", "Minutes Reference", "Next Meeting", "Status"],
+                rows: [
+                    ["REV-001", "15 Nov 2026", "Project Review", "Review Chairperson", "Project Team", "Technical progress and financial status.", "Sensor integration, procurement and testing progress.", "Complete field testing before next review.", "MOM-001", "15 Dec 2026", "Recorded"]
+                ]
+            }
+        ];
+
+        /* =================================================
+           GENERATE 50 TEAM MEMBER RECORDS
+        ================================================= */
+
+        const teamNames = [
+            "Rajesh Kulkarni", "Ananya Deshmukh", "Priya Nair",
+            "Amit Sharma", "Neha Patil", "Rahul Verma",
+            "Sneha Joshi", "Arjun Mehta", "Kavita Rao",
+            "Vikram Singh"
+        ];
+
+        const designations = [
+            "Project Lead", "Technical Lead", "Research Fellow",
+            "Software Engineer", "Hardware Engineer"
+        ];
+
+        const responsibilities = [
+            "System architecture and project supervision",
+            "Sensor integration and validation",
+            "SLAM algorithm and simulation",
+            "Hardware testing and documentation",
+            "Software development and integration"
+        ];
+
+        for (let i = 1; i <= 50; i++) {
+            const nameIndex = (i - 1) % teamNames.length;
+            const roleIndex = (i - 1) % designations.length;
+
+            sections[1].rows.push([
+                "EMP-" + String(100 + i),
+                teamNames[nameIndex] + (i > 10 ? " " + Math.ceil(i / 10) : ""),
+                designations[roleIndex],
+                responsibilities[roleIndex],
+                i % 3 === 0 ? "75%" : "100%",
+                "15 Jan 2025",
+                i % 8 === 0 ? "On Leave" : "Available",
+                i === 1 ? "Principal Investigator" :
+                    i === 2 ? "Co-PI" : "Technical team member"
+            ]);
+        }
+
+        /* =================================================
+           SAFE TEXT DISPLAY
+        ================================================= */
+
+        function escapeHTML(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* =================================================
+           GANTT CHART IN NEW BROWSER TAB
+        ================================================= */
+
+        function openGanttChartTab() {
+            const ganttTasks = [
+                {id: "M-001", task: "System Design & Architecture (PDR)", owner: "Dr. Rajesh Kulkarni", startMonth: 0, spanMonths: 3, progress: 100, status: "Completed", color: "#287a4b"},
+                {id: "D-001", task: "Sensor Integration Prototype", owner: "Ms. Ananya Deshmukh", startMonth: 2, spanMonths: 4, progress: 100, status: "Completed", color: "#287a4b"},
+                {id: "M-002", task: "Multi-Sensor Integration & Bench Testing", owner: "Technical Lead", startMonth: 3, spanMonths: 9, progress: 100, status: "Completed", color: "#287a4b"},
+                {id: "M-003", task: "SLAM & Navigation Algorithm Development", owner: "Ms. Priya Nair", startMonth: 12, spanMonths: 6, progress: 75, status: "In Progress", color: "#405f7a"},
+                {id: "D-003", task: "Embedded Edge Compute & Rugged Integration", owner: "Technical Lead", startMonth: 15, spanMonths: 6, progress: 65, status: "In Progress", color: "#405f7a"},
+                {id: "M-004", task: "Outdoor All-Terrain Field Validation", owner: "Project Team", startMonth: 18, spanMonths: 6, progress: 20, status: "Active / Planned", color: "#a66b16"},
+                {id: "EXT-01", task: "Extended Field Trials & Final Closure (PDC Ext.)", owner: "Dr. Rajesh Kulkarni", startMonth: 24, spanMonths: 6, progress: 0, status: "Proposed Extension", color: "#b33c3c"}
+            ];
+
+            const months = [
+                "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25",
+                "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25",
+                "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26",
+                "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26", "Dec 26",
+                "Jan 27", "Feb 27", "Mar 27", "Apr 27", "May 27", "Jun 27"
+            ];
+
+            let headerCells = "";
+            for (let m = 0; m < months.length; m++) {
+                headerCells += "<th>" + months[m] + "</th>";
+            }
+
+            let rowsHTML = "";
+            for (let t = 0; t < ganttTasks.length; t++) {
+                const item = ganttTasks[t];
+                const leftPct = (item.startMonth / months.length) * 100;
+                const widthPct = (item.spanMonths / months.length) * 100;
+
+                rowsHTML += "<tr>";
+                rowsHTML += "<td class='sticky-col'><strong>" + item.id + "</strong></td>";
+                rowsHTML += "<td class='task-col'>" + item.task + "<div class='sub-meta'>" + item.owner + "</div></td>";
+                rowsHTML += "<td class='status-col'>" + item.progress + "% (" + item.status + ")</td>";
+                rowsHTML += "<td colspan='" + months.length + "' class='timeline-cell'>";
+                rowsHTML += "<div class='bar-track'>";
+                rowsHTML += "<div class='bar-fill' style='left:" + leftPct + "%; width:" + widthPct + "%; background:" + item.color + ";'>";
+                rowsHTML += "<span>" + item.progress + "%</span>";
+                rowsHTML += "</div></div></td></tr>";
+            }
+
+            const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gantt Chart - PRJ-2026-042</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #303943; background: #f8fafc; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #ffffff; border-bottom: 1px solid #dce1e6; }
+    .topbar h2 { margin: 0; font-size: 18px; color: #304b63; }
+    .badge { background: #eaf0f5; color: #304b63; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+    .btn { padding: 8px 14px; border-radius: 4px; border: 1px solid #cbd2d9; background: #ffffff; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn-primary { background: #405f7a; color: #ffffff; border-color: #405f7a; }
+    .legend { display: flex; gap: 18px; padding: 12px 24px; font-size: 12px; background: #ffffff; border-bottom: 1px solid #e7eaed; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .wrap { padding: 20px 24px; overflow-x: auto; }
+    table { width: max-content; min-width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #dce1e6; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    th { background: #edf1f4; color: #344656; font-weight: bold; white-space: nowrap; }
+    .sticky-col { position: sticky; left: 0; background: #f8fafc; z-index: 2; min-width: 75px; }
+    .task-col { min-width: 260px; }
+    .status-col { min-width: 145px; white-space: nowrap; }
+    .sub-meta { font-size: 11px; color: #77838e; margin-top: 3px; }
+    .timeline-cell { padding: 8px 0; background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px); background-size: calc(100% / 30) 100%; }
+    .bar-track { position: relative; width: 100%; height: 24px; }
+    .bar-fill { position: absolute; top: 2px; height: 20px; border-radius: 4px; color: #ffffff; font-size: 11px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+    @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+    <div class="topbar">
+        <div>
+            <span class="badge">PRJ-2026-042</span>
+            <h2 style="display:inline;">Project Schedule Gantt Chart (Jan 2025 – Jun 2027)</h2>
+        </div>
+        <div class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">Print Gantt Chart</button>
+            <button class="btn" onclick="window.close()">Close Tab</button>
+        </div>
+    </div>
+    <div class="legend">
+        <span><i class="dot" style="background:#287a4b;"></i>Completed</span>
+        <span><i class="dot" style="background:#405f7a;"></i>In Progress</span>
+        <span><i class="dot" style="background:#a66b16;"></i>Active / Planned</span>
+        <span><i class="dot" style="background:#b33c3c;"></i>Proposed PDC Extension (6 Months)</span>
+    </div>
+    <div class="wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="sticky-col">ID</th>
+                    <th>Task / Milestone</th>
+                    <th>Progress &amp; Status</th>
+                    ${headerCells}
+                </tr>
+            </thead>
+            <tbody>
+                ${rowsHTML}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>`;
+
+            const newWin = window.open("", "_blank");
+            if (newWin) {
+                newWin.document.open();
+                newWin.document.write(html);
+                newWin.document.close();
+            } else {
+                alert("Please allow pop-ups in your browser to open the Gantt Chart in a new tab.");
+            }
+        }
+
+        /* =================================================
+           PERT CHART IN NEW BROWSER TAB (ORTHOGONAL NETWORK)
+        ================================================= */
+
+        function openPertChartTab() {
+            const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PERT Network Chart - PRJ-2026-042</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #303943; background: #f8fafc; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #ffffff; border-bottom: 1px solid #dce1e6; }
+    .topbar h2 { margin: 0; font-size: 18px; color: #304b63; }
+    .badge { background: #eaf0f5; color: #304b63; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+    .btn { padding: 8px 14px; border-radius: 4px; border: 1px solid #cbd2d9; background: #ffffff; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn-primary { background: #405f7a; color: #ffffff; border-color: #405f7a; }
+    .legend { display: flex; gap: 20px; padding: 12px 24px; font-size: 12px; background: #ffffff; border-bottom: 1px solid #e7eaed; align-items: center; flex-wrap: wrap; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    .canvas-wrap { padding: 24px; overflow-x: auto; }
+    .diagram-box { background: #ffffff; border: 1px solid #dce1e6; border-radius: 6px; padding: 20px; min-width: 1120px; }
+    .summary-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #ffffff; font-size: 12px; }
+    .summary-table th, .summary-table td { border: 1px solid #dce1e6; padding: 10px 12px; text-align: left; }
+    .summary-table th { background: #edf1f4; color: #344656; }
+    .crit-tag { background: #fbecec; color: #b33c3c; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+    .non-crit-tag { background: #e8f4ec; color: #287a4b; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+    @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+    <div class="topbar">
+        <div>
+            <span class="badge">PRJ-2026-042</span>
+            <h2 style="display:inline;">PERT Network &amp; Critical Path Diagram</h2>
+        </div>
+        <div class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">Print PERT Chart</button>
+            <button class="btn" onclick="window.close()">Close Tab</button>
+        </div>
+    </div>
+    <div class="legend">
+        <span><i class="swatch" style="background:#fbecec; border:2px solid #b33c3c;"></i><strong>Critical Path Activity (Slack = 0 Months)</strong></span>
+        <span><i class="swatch" style="background:#eaf0f5; border:2px solid #405f7a;"></i>Non-Critical Parallel Activity (Slack &gt; 0)</span>
+        <span><strong>Box Format:</strong> ES | Duration | EF (Top) &bull; LS | Slack | LF (Bottom)</span>
+    </div>
+    <div class="canvas-wrap">
+        <div class="diagram-box">
+            <svg width="1100" height="410" viewBox="0 0 1100 410" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="arrowCrit" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#b33c3c" />
+                    </marker>
+                    <marker id="arrowNorm" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#405f7a" />
+                    </marker>
+                </defs>
+
+                <!-- ORTHOGONAL CONNECTORS -->
+                <!-- M-001 to M-002 (Critical) -->
+                <polyline points="230,110 295,110" fill="none" stroke="#b33c3c" stroke-width="2.5" marker-end="url(#arrowCrit)" />
+                <!-- M-001 to D-001 (Parallel) -->
+                <polyline points="230,110 262,110 262,285 295,285" fill="none" stroke="#405f7a" stroke-width="2" marker-end="url(#arrowNorm)" />
+                <!-- M-002 to M-003 (Critical) -->
+                <polyline points="505,110 575,110" fill="none" stroke="#b33c3c" stroke-width="2.5" marker-end="url(#arrowCrit)" />
+                <!-- D-001 to D-003 (Parallel) -->
+                <polyline points="505,285 575,285" fill="none" stroke="#405f7a" stroke-width="2" marker-end="url(#arrowNorm)" />
+                <!-- M-003 to M-004 (Critical) -->
+                <polyline points="785,110 855,110" fill="none" stroke="#b33c3c" stroke-width="2.5" marker-end="url(#arrowCrit)" />
+                <!-- D-003 to M-004 (Merge) -->
+                <polyline points="785,285 820,285 820,110 855,110" fill="none" stroke="#405f7a" stroke-width="2" marker-end="url(#arrowNorm)" />
+
+                <!-- NODE 1: M-001 (CRITICAL) -->
+                <g transform="translate(20,45)">
+                    <rect width="210" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="210" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="210" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 0 | Dur: 3m | EF: 3</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-001: System Design</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Architecture &amp; PDR (100%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 0 | Slack: 0m | LF: 3</text>
+                </g>
+
+                <!-- NODE 2: M-002 (CRITICAL) -->
+                <g transform="translate(300,45)">
+                    <rect width="205" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 3 | Dur: 9m | EF: 12</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-002: Sensor Integration</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">LiDAR &amp; IMU Bench Test (100%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 3 | Slack: 0m | LF: 12</text>
+                </g>
+
+                <!-- NODE 3: D-001 (NON-CRITICAL) -->
+                <g transform="translate(300,220)">
+                    <rect width="205" height="130" rx="5" fill="#eaf0f5" stroke="#405f7a" stroke-width="2" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#405f7a" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#405f7a" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#304b63">ES: 3 | Dur: 4m | EF: 7</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">D-001: Prototype Rig</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Mechanical Mounting (100%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#304b63">LS: 8 | Slack: 5m | LF: 12</text>
+                </g>
+
+                <!-- NODE 4: M-003 (CRITICAL) -->
+                <g transform="translate(580,45)">
+                    <rect width="205" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 12 | Dur: 6m | EF: 18</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-003: SLAM Algorithm</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Navigation &amp; HIL (75%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 12 | Slack: 0m | LF: 18</text>
+                </g>
+
+                <!-- NODE 5: D-003 (NON-CRITICAL) -->
+                <g transform="translate(580,220)">
+                    <rect width="205" height="130" rx="5" fill="#eaf0f5" stroke="#405f7a" stroke-width="2" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#405f7a" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#405f7a" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#304b63">ES: 7 | Dur: 6m | EF: 13</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">D-003: Edge Compute</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Jetson Orin Integration (65%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#304b63">LS: 12 | Slack: 5m | LF: 18</text>
+                </g>
+
+                <!-- NODE 6: M-004 (CRITICAL) -->
+                <g transform="translate(860,45)">
+                    <rect width="215" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="215" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="215" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 18 | Dur: 6m | EF: 24</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-004: Field Validation</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Outdoor Trials &amp; TRL 6 (20%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 18 | Slack: 0m | LF: 24</text>
+                </g>
+            </svg>
+        </div>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Activity ID</th>
+                    <th>Activity Name</th>
+                    <th>Predecessor</th>
+                    <th>Duration</th>
+                    <th>Earliest Start / Finish</th>
+                    <th>Latest Start / Finish</th>
+                    <th>Total Slack</th>
+                    <th>Path Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>M-001</strong></td>
+                    <td>System Design &amp; Architecture</td>
+                    <td>Start</td>
+                    <td>3 Months</td>
+                    <td>Month 0 &rarr; Month 3</td>
+                    <td>Month 0 &rarr; Month 3</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+                <tr>
+                    <td><strong>M-002</strong></td>
+                    <td>Sensor Integration &amp; Bench Testing</td>
+                    <td>M-001</td>
+                    <td>9 Months</td>
+                    <td>Month 3 &rarr; Month 12</td>
+                    <td>Month 3 &rarr; Month 12</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+                <tr>
+                    <td><strong>D-001</strong></td>
+                    <td>Prototype Mechanical Rig</td>
+                    <td>M-001</td>
+                    <td>4 Months</td>
+                    <td>Month 3 &rarr; Month 7</td>
+                    <td>Month 8 &rarr; Month 12</td>
+                    <td>5 Months</td>
+                    <td><span class="non-crit-tag">Non-Critical</span></td>
+                </tr>
+                <tr>
+                    <td><strong>M-003</strong></td>
+                    <td>SLAM &amp; Navigation Algorithm</td>
+                    <td>M-002</td>
+                    <td>6 Months</td>
+                    <td>Month 12 &rarr; Month 18</td>
+                    <td>Month 12 &rarr; Month 18</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+                <tr>
+                    <td><strong>D-003</strong></td>
+                    <td>Embedded Edge Compute Integration</td>
+                    <td>D-001</td>
+                    <td>6 Months</td>
+                    <td>Month 7 &rarr; Month 13</td>
+                    <td>Month 12 &rarr; Month 18</td>
+                    <td>5 Months</td>
+                    <td><span class="non-crit-tag">Non-Critical</span></td>
+                </tr>
+                <tr>
+                    <td><strong>M-004</strong></td>
+                    <td>Outdoor Field Validation &amp; TRL 6</td>
+                    <td>M-003, D-003</td>
+                    <td>6 Months</td>
+                    <td>Month 18 &rarr; Month 24</td>
+                    <td>Month 18 &rarr; Month 24</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>`;
+
+            const newWin = window.open("", "_blank");
+            if (newWin) {
+                newWin.document.open();
+                newWin.document.write(html);
+                newWin.document.close();
+            } else {
+                alert("Please allow pop-ups in your browser to open the PERT Chart in a new tab.");
+            }
+        }
+
+        /* =================================================
+           CITY-WISE SUBPROJECT MODAL FUNCTIONS
+        ================================================= */
+
+        function renderSubprojectRows(filteredList) {
+            const tbody = document.getElementById("subprojectTableBody");
+            const countText = document.getElementById("subprojectCountText");
+            let html = "";
+
+            for (let i = 0; i < filteredList.length; i++) {
+                const item = filteredList[i];
+                html += "<tr>";
+                html += "<td>" + escapeHTML(item.city) + "</td>";
+                html += "<td>" + escapeHTML(item.id) + "</td>";
+                html += "<td>" + escapeHTML(item.title) + "</td>";
+                html += "<td>" + escapeHTML(item.centre) + "</td>";
+                html += "<td>" + escapeHTML(item.lead) + "</td>";
+                html += "<td>" + escapeHTML(item.sanctioned) + "</td>";
+                html += "<td>" + escapeHTML(item.expenditure) + "</td>";
+                html += "<td>" + escapeHTML(item.progress) + "</td>";
+                html += "<td>" + escapeHTML(item.pdc) + "</td>";
+                html += '<td><span class="status ' + escapeHTML(item.badgeClass) + '">' + escapeHTML(item.status) + "</span></td>";
+                html += "<td>" + escapeHTML(item.remarks) + "</td>";
+                html += "</tr>";
+            }
+
+            tbody.innerHTML = html;
+            countText.textContent = "Showing " + filteredList.length + " of " + citySubprojects.length + " city-wise subprojects";
+        }
+
+        function filterSubprojects() {
+            const selectedCity = document.getElementById("cityFilterSelect").value;
+            const searchQuery = document.getElementById("subprojectSearchInput").value.toLowerCase().trim();
+            const result = [];
+
+            for (let i = 0; i < citySubprojects.length; i++) {
+                const item = citySubprojects[i];
+                const matchesCity = (selectedCity === "ALL" || item.city === selectedCity);
+
+                const rowText = (
+                    item.city + " " +
+                    item.id + " " +
+                    item.title + " " +
+                    item.centre + " " +
+                    item.lead + " " +
+                    item.status + " " +
+                    item.remarks
+                ).toLowerCase();
+
+                const matchesSearch = rowText.indexOf(searchQuery) !== -1;
+
+                if (matchesCity && matchesSearch) {
+                    result.push(item);
+                }
+            }
+
+            renderSubprojectRows(result);
+        }
+
+        function openSubprojectModal() {
+            document.getElementById("cityFilterSelect").value = "ALL";
+            document.getElementById("subprojectSearchInput").value = "";
+            renderSubprojectRows(citySubprojects);
+            document.getElementById("subprojectModal").classList.add("open");
+        }
+
+        function closeSubprojectModal() {
+            document.getElementById("subprojectModal").classList.remove("open");
+        }
+
+        function handleSubprojectBackdrop(event) {
+            if (event.target === document.getElementById("subprojectModal")) {
+                closeSubprojectModal();
+            }
+        }
+
+        /* =================================================
+           GENERATE SIDEBAR
+        ================================================= */
+
+        const sidebarMenu = document.getElementById("sidebarMenu");
+        const pagesContainer = document.getElementById("pages");
+
+        function createSidebar() {
+            sections.forEach(function (section, index) {
+                const button = document.createElement("button");
+
+                button.className = "nav-item" + (index === 0 ? " active" : "");
+                button.innerHTML =
+                    '<span class="nav-number">' +
+                    String(index + 1).padStart(2, "0") +
+                    '</span><span class="nav-text">' +
+                    escapeHTML(section.name) +
+                    '</span>';
+
+                button.addEventListener("click", function () {
+                    showTab(index);
+                });
+
+                sidebarMenu.appendChild(button);
+            });
+        }
+
+        /* =================================================
+           GENERATE PAGES AND TABLES
+        ================================================= */
+
+        function createPages() {
+            sections.forEach(function (section, index) {
+                const page = document.createElement("section");
+                page.className = "page" + (index === 0 ? " active" : "");
+
+                page.innerHTML = `
+                    <h2 class="section-heading">${escapeHTML(section.name)}</h2>
+                    <p class="section-description">${escapeHTML(section.description)}</p>
+                `;
+
+                if (index === 0) {
+                    page.innerHTML += `
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <div class="info-label">Project Code</div>
+                                <div class="info-value">PRJ-2026-042</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-label">Project Status</div>
+                                <div class="info-value">
+                                    <span class="status green">Ongoing - On Track</span>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-label">Project Manager</div>
+                                <div class="info-value">Dr. Rajesh Kulkarni</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-label">Project Category</div>
+                                <div class="info-value">Technology Development</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-label">Start Date</div>
+                                <div class="info-value">15 January 2025</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-label">Expected Completion</div>
+                                <div class="info-value">14 January 2027</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const tableToolbar = document.createElement("div");
+                tableToolbar.className = "table-toolbar";
+                tableToolbar.innerHTML = `
+                    <span class="table-title">
+                        ${index === 1 ? "Team Members" : escapeHTML(section.name) + " Records"}
+                    </span>
+                    <div class="table-tools">
+                        <input class="table-search" type="search"
+                               placeholder="Search records..."
+                               aria-label="Search table records">
+                        <select class="page-size" aria-label="Rows per page">
+                            <option value="10">10 rows</option>
+                            <option value="25">25 rows</option>
+                            <option value="50">50 rows</option>
+                            <option value="100">100 rows</option>
+                        </select>
+                    </div>
+                `;
+
+                const tableContainer = document.createElement("div");
+                tableContainer.className = "table-container";
+
+                const table = document.createElement("table");
+                table.className = "data-table";
+
+                let tableHTML = "<thead><tr>";
+
+                section.columns.forEach(function (column) {
+                    tableHTML += "<th>" + escapeHTML(column) + "</th>";
+                });
+
+                tableHTML += "</tr></thead><tbody>";
+
+                section.rows.forEach(function (row) {
+                    tableHTML += "<tr>";
+
+                    row.forEach(function (value) {
+                        tableHTML += "<td>" + escapeHTML(value) + "</td>";
+                    });
+
+                    tableHTML += "</tr>";
+                });
+
+                tableHTML += "</tbody>";
+                table.innerHTML = tableHTML;
+
+                tableContainer.appendChild(table);
+
+                const pagination = document.createElement("div");
+                pagination.className = "table-pagination";
+
+                page.appendChild(tableToolbar);
+                page.appendChild(tableContainer);
+                page.appendChild(pagination);
+
+                pagesContainer.appendChild(page);
+
+                setupTable(page);
+            });
+        }
+
+        /* =================================================
+           TABLE SEARCH AND PAGINATION
+        ================================================= */
+
+        function setupTable(page) {
+            const table = page.querySelector(".data-table");
+            const search = page.querySelector(".table-search");
+            const pageSizeSelect = page.querySelector(".page-size");
+            const pagination = page.querySelector(".table-pagination");
+
+            const allRows = Array.from(table.querySelectorAll("tbody tr"));
+
+            let currentPage = 1;
+            let pageSize = 10;
+            let filteredRows = allRows.slice();
+
+            function renderTable() {
+                const totalRows = filteredRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+
+                if (currentPage > totalPages) {
+                    currentPage = totalPages;
+                }
+
+                const startIndex = (currentPage - 1) * pageSize;
+                const endIndex = Math.min(startIndex + pageSize, totalRows);
+
+                allRows.forEach(function (row) {
+                    row.style.display = "none";
+                });
+
+                filteredRows.forEach(function (row, index) {
+                    if (index >= startIndex && index < endIndex) {
+                        row.style.display = "";
+                    }
+                });
+
+                pagination.innerHTML = `
+                    <span>
+                        Showing ${totalRows === 0 ? 0 : startIndex + 1} - ${endIndex} of ${totalRows} records
+                    </span>
+                    <div class="pagination-actions">
+                        <button class="btn btn-secondary" data-action="first"
+                                ${currentPage === 1 ? "disabled" : ""}>First</button>
+                        <button class="btn btn-secondary" data-action="previous"
+                                ${currentPage === 1 ? "disabled" : ""}>Previous</button>
+                        <span class="pagination-page">
+                            Page ${currentPage} of ${totalPages}
+                        </span>
+                        <button class="btn btn-secondary" data-action="next"
+                                ${currentPage === totalPages ? "disabled" : ""}>Next</button>
+                        <button class="btn btn-secondary" data-action="last"
+                                ${currentPage === totalPages ? "disabled" : ""}>Last</button>
+                    </div>
+                `;
+
+                pagination.querySelectorAll("button").forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        const action = button.dataset.action;
+
+                        if (action === "first") currentPage = 1;
+                        if (action === "previous" && currentPage > 1) currentPage--;
+                        if (action === "next" && currentPage < totalPages) currentPage++;
+                        if (action === "last") currentPage = totalPages;
+
+                        renderTable();
+                    });
+                });
+            }
+
+            search.addEventListener("input", function () {
+                const searchText = search.value.toLowerCase().trim();
+
+                filteredRows = allRows.filter(function (row) {
+                    return row.textContent.toLowerCase().includes(searchText);
+                });
+
+                currentPage = 1;
+                renderTable();
+            });
+
+            pageSizeSelect.addEventListener("change", function () {
+                pageSize = Number(pageSizeSelect.value);
+                currentPage = 1;
+                renderTable();
+            });
+
+            renderTable();
+        }
+
+        /* =================================================
+           MAIN TAB NAVIGATION
+        ================================================= */
+
+        let currentTab = 0;
+        const totalTabs = sections.length;
+
+        function showTab(index) {
+            if (index < 0 || index >= totalTabs) return;
+
+            currentTab = index;
+
+            const pages = document.querySelectorAll(".page");
+            const navItems = document.querySelectorAll(".nav-item");
+
+            pages.forEach(function (page) {
+                page.classList.remove("active");
+            });
+
+            navItems.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            pages[index].classList.add("active");
+            navItems[index].classList.add("active");
+
+            document.getElementById("headerCounter").textContent =
+                (index + 1) + " / " + totalTabs;
+
+            document.getElementById("footerCounter").textContent =
+                "Section " + (index + 1) + " of " + totalTabs;
+
+            document.getElementById("sectionCount").textContent =
+                "Section " + (index + 1) + " of " + totalTabs;
+
+            document.getElementById("breadcrumb").textContent =
+                String(index + 1).padStart(2, "0") + " / " + sections[index].name;
+
+            document.getElementById("presentationCounter").textContent =
+                (index + 1) + " / " + totalTabs;
+
+            document.getElementById("presentationHud").textContent =
+                (index + 1) + " / " + totalTabs;
+
+            document.getElementById("contentScroll").scrollTop = 0;
+
+            navItems[index].scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        function previousTab() {
+            if (currentTab > 0) {
+                showTab(currentTab - 1);
+            }
+        }
+
+        function nextTab() {
+            if (currentTab < totalTabs - 1) {
+                showTab(currentTab + 1);
+            }
+        }
+
+        /* =================================================
+           SIDEBAR
+        ================================================= */
+
+        function toggleSidebar() {
+            document.getElementById("workspace")
+                .classList.toggle("collapsed");
+        }
+
+        /* =================================================
+           OPEN AND CLOSE
+        ================================================= */
+
+        function openModal() {
+            document.getElementById("projectModal").classList.add("open");
+            showTab(0);
+        }
+
+        function closeModal() {
+            closeSubprojectModal();
+            exitPresentation();
+
+            document.getElementById("projectModal").classList.remove("open");
+            showTab(0);
+        }
+
+        /* =================================================
+           FULL SCREEN
+        ================================================= */
+
+        function toggleFullScreen() {
+            const modal = document.getElementById("projectModal");
+
+            if (!document.fullscreenElement) {
+                modal.requestFullscreen().catch(function () {
+                    alert("Full screen could not be activated.");
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        /* =================================================
+           PRESENTATION MODE
+        ================================================= */
+
+        function startPresentation() {
+            const modal = document.getElementById("projectModal");
+            const windowElement = document.getElementById("modalWindow");
+
+            modal.classList.add("ppt-mode-active");
+            windowElement.classList.add("presentation");
+
+            if (!document.fullscreenElement) {
+                modal.requestFullscreen().catch(function () {
+                    modal.classList.remove("ppt-mode-active");
+                    windowElement.classList.remove("presentation");
+                    alert("Full screen could not be activated.");
+                });
+            }
+        }
+
+        function exitPresentation() {
+            document.getElementById("projectModal")
+                .classList.remove("ppt-mode-active");
+            document.getElementById("modalWindow")
+                .classList.remove("presentation");
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener("fullscreenchange", function () {
+            if (!document.fullscreenElement) {
+                document.getElementById("projectModal")
+                    .classList.remove("ppt-mode-active");
+                document.getElementById("modalWindow")
+                    .classList.remove("presentation");
+            }
+        });
+
+        /* =================================================
+           KEYBOARD NAVIGATION
+        ================================================= */
+
+        document.addEventListener("keydown", function (event) {
+            const subprojectModal = document.getElementById("subprojectModal");
+            if (subprojectModal.classList.contains("open")) {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    closeSubprojectModal();
+                }
+                return;
+            }
+
+            const modal = document.getElementById("projectModal");
+            if (!modal.classList.contains("open")) return;
+
+            const isPresentation = document.getElementById("modalWindow")
+                .classList.contains("presentation");
+
+            if (!isPresentation) return;
+
+            if (event.key === "ArrowRight" || event.key === "PageDown") {
+                event.preventDefault();
+                nextTab();
+            }
+
+            if (event.key === "ArrowLeft" || event.key === "PageUp") {
+                event.preventDefault();
+                previousTab();
+            }
+
+            if (event.key === "Escape") {
+                exitPresentation();
+            }
+        });
+
+        /* =================================================
+           INITIALIZE
+        ================================================= */
+
+        createSidebar();
+        createPages();
+        showTab(0);
+
+    </script>
+
+</body>
+
+</html>
