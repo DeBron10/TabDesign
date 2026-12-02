@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Project Review</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #405f7a;
+            --primary-dark: #304b63;
+            --primary-light: #eaf0f5;
+            --secondary: #66717c;
+            --secondary-dark: #515b65;
+            --secondary-light: #f0f2f4;
+            --success: #287a4b;
+            --success-light: #e8f4ec;
+            --warning: #a66b16;
+            --warning-light: #fff4df;
+            --danger: #b33c3c;
+            --danger-light: #fbecec;
+            --border: #dce1e6;
+            --text: #303943;
+            --muted: #77838e;
+            --surface: #ffffff;
+            --sidebar: #f0f2f4;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f3f5;
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background .15s, border-color .15s;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--secondary-dark);
+            border-color: #cbd2d9;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--secondary-light);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #20623c;
+        }
+
+        .btn-warning {
+            background: var(--warning-light);
+            color: #89570e;
+            border-color: #e9c98f;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #f8e9c9;
+        }
+
+        .btn-info {
+            background: #e7f3f8;
+            color: #1f5c78;
+            border-color: #b7d7e6;
+        }
+
+        .btn-info:hover:not(:disabled) {
+            background: #d5eaf3;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #922e2e;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #7ba5ca;
+            outline-offset: 2px;
+        }
+
+        /* DEMO PAGE */
+
+        .open-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .open-btn {
+            padding: 12px 22px;
+            background: var(--primary);
+            color: white;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .open-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* MODAL */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, .45);
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-window {
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* SUBPROJECT DETAILS OVERLAY */
+
+        .subproject-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(25, 33, 42, 0.65);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .subproject-overlay.open {
+            display: flex;
+        }
+
+        .subproject-dialog {
+            width: 100%;
+            max-width: 1240px;
+            max-height: 92vh;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .subproject-header {
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .subproject-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subproject-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #303d49;
+        }
+
+        .subproject-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .subproject-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .subproject-footer {
+            padding: 10px 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        /* HEADER */
+
+        .modal-header {
+            min-height: 66px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .project-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .project-code {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 7px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .project-name {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .close-btn {
+            font-size: 23px;
+            border: 0;
+            background: none;
+            color: #555;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            background: white;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            min-width: 255px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: width .2s, min-width .2s;
+            overflow: hidden;
+        }
+
+        .sidebar-top {
+            height: 52px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--muted);
+            letter-spacing: .5px;
+        }
+
+        .collapse-btn {
+            background: white;
+            border: 1px solid #ccd3d9;
+            border-radius: 3px;
+            padding: 5px 9px;
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            min-height: 43px;
+            margin-bottom: 4px;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            background: transparent;
+            color: #475563;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .nav-item:hover {
+            background: #e5e9ed;
+        }
+
+        .nav-item.active {
+            background: white;
+            border-color: #ccd5dd;
+            color: var(--primary-dark);
+            font-weight: bold;
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-number {
+            width: 25px;
+            height: 25px;
+            min-width: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #cbd2d9;
+            border-radius: 3px;
+            font-size: 11px;
+            background: white;
+        }
+
+        .nav-item.active .nav-number {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .nav-text {
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        .workspace.collapsed .sidebar {
+            width: 58px;
+            min-width: 58px;
+        }
+
+        .workspace.collapsed .sidebar-label,
+        .workspace.collapsed .nav-text {
+            display: none;
+        }
+
+        .workspace.collapsed .sidebar-top {
+            justify-content: center;
+            padding: 5px;
+        }
+
+        .workspace.collapsed .nav-item {
+            justify-content: center;
+            padding: 8px 4px;
+        }
+
+        .workspace.collapsed .nav-number {
+            width: 30px;
+            height: 30px;
+        }
+
+        /* CONTENT */
+
+        .content-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: white;
+        }
+
+        .content-toolbar {
+            min-height: 48px;
+            padding: 8px 18px;
+            border-bottom: 1px solid #e1e5e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .section-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .content-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 22px;
+            background: white;
+        }
+
+        /* PAGES */
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .section-heading {
+            font-size: 21px;
+            font-weight: bold;
+            margin: 0 0 7px;
+            color: #303d49;
+        }
+
+        .section-description {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0 0 20px;
+            line-height: 1.5;
+        }
+
+        /* SUMMARY CARDS */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            border: 1px solid #e0e4e8;
+            padding: 13px;
+            border-radius: 4px;
+            min-width: 0;
+            background: white;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #344454;
+            overflow-wrap: anywhere;
+        }
+
+        /* TABLE TOOLBAR */
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0 10px;
+            flex-wrap: wrap;
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #455564;
+        }
+
+        .table-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .table-search,
+        .page-size {
+            padding: 8px 10px;
+            border: 1px solid #d2d9df;
+            border-radius: 4px;
+            font-size: 12px;
+            background: white;
+            color: var(--text);
+        }
+
+        .table-search {
+            width: 220px;
+            max-width: 100%;
+        }
+
+        .table-search:focus,
+        .page-size:focus {
+            border-color: var(--primary);
+        }
+
+        /* TABLE */
+
+        .table-container {
+            width: 100%;
+            max-height: 480px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: white;
+            position: relative;
+            scrollbar-width: thin;
+            scrollbar-color: #aab4bd #eef0f2;
+        }
+
+        .data-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+            table-layout: auto;
+        }
+
+        .data-table th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #edf1f4;
+            color: #344656;
+            font-weight: bold;
+            text-align: left;
+            padding: 12px 13px;
+            border-bottom: 1px solid #cfd7de;
+            border-right: 1px solid #dce1e6;
+            white-space: nowrap;
+            min-width: 110px;
+        }
+
+        .data-table td {
+            padding: 11px 13px;
+            border-bottom: 1px solid #e7eaed;
+            border-right: 1px solid #edf0f2;
+            color: #46525e;
+            vertical-align: top;
+            min-width: 110px;
+            max-width: 280px;
+            line-height: 1.5;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f0f4f7;
+        }
+
+        /* STICKY FIRST COLUMN */
+
+        .data-table th:first-child,
+        .data-table td:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background: #f5f7f8;
+            min-width: 85px;
+            max-width: 130px;
+            font-weight: 600;
+        }
+
+        .data-table th:first-child {
+            z-index: 7;
+            background: #e6ebef;
+        }
+
+        /* PAGINATION */
+
+        .table-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .pagination-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pagination-actions .btn {
+            padding: 6px 10px;
+        }
+
+        /* STATUS LABELS */
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            background: #edf2f5;
+            color: #455d71;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .status.green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .status.orange {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .status.red {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .status.blue {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        /* FOOTER */
+
+        .modal-footer {
+            min-height: 55px;
+            padding: 8px 18px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .footer-counter {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* PRESENTATION */
+
+        .modal-window.presentation .modal-header,
+        .modal-window.presentation .sidebar,
+        .modal-window.presentation .content-toolbar,
+        .modal-window.presentation .modal-footer {
+            display: none !important;
+        }
+
+        .modal-window.presentation .content-area {
+            width: 100%;
+        }
+
+        .modal-window.presentation .content-scroll {
+            padding: 35px 5%;
+        }
+
+        .modal-window.presentation .section-heading {
+            font-size: 30px;
+        }
+
+        .modal-window.presentation .section-description {
+            font-size: 16px;
+        }
+
+        .modal-window.presentation .data-table {
+            font-size: 15px;
+        }
+
+        .modal-window.presentation .data-table th,
+        .modal-window.presentation .data-table td {
+            padding: 14px 16px;
+        }
+
+        .modal-window.presentation .table-container {
+            max-height: calc(100vh - 190px);
+        }
+
+        .presentation-banner {
+            display: none;
+        }
+
+        .modal-window.presentation .presentation-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 5%;
+            background: #f1f3f5;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .presentation-banner-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Scale Subproject Modal cleanly when opened during Presentation Mode */
+        .modal.ppt-mode-active .subproject-dialog {
+            max-width: 92vw;
+            max-height: 92vh;
+        }
+
+        .modal.ppt-mode-active .subproject-title {
+            font-size: 20px;
+        }
+
+        .modal.ppt-mode-active .subproject-dialog .data-table {
+            font-size: 15px;
+        }
+
+        .modal.ppt-mode-active .subproject-dialog .data-table th,
+        .modal.ppt-mode-active .subproject-dialog .data-table td {
+            padding: 13px 15px;
+        }
+
+        .presentation-controls {
+            display: none;
+        }
+
+        .modal-window.presentation .presentation-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            position: fixed;
+            bottom: 18px;
+            right: 20px;
+            z-index: 1100;
+            background: rgba(40, 50, 60, .93);
+            padding: 9px;
+            border-radius: 4px;
+        }
+
+        .presentation-controls button {
+            background: transparent;
+            border: 1px solid #89939c;
+            color: white;
+            border-radius: 3px;
+            padding: 7px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .presentation-controls button:hover {
+            background: #596875;
+        }
+
+        .presentation-controls button.hud-subproject-btn {
+            background: var(--warning-light);
+            border-color: #e9c98f;
+            color: #89570e;
+            font-weight: 600;
+        }
+
+        .presentation-controls button.hud-subproject-btn:hover {
+            background: #f8e9c9;
+        }
+
+        .presentation-controls button.hud-chart-btn {
+            background: #e7f3f8;
+            border-color: #b7d7e6;
+            color: #1f5c78;
+            font-weight: 600;
+        }
+
+        .presentation-controls button.hud-chart-btn:hover {
+            background: #d5eaf3;
+        }
+
+        .presentation-controls span {
+            color: white;
+            font-size: 12px;
+            padding: 0 5px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 215px;
+                min-width: 215px;
+            }
+
+            .project-name {
+                font-size: 14px;
+            }
+
+            .subproject-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 650px) {
+            .modal-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            .project-heading {
+                width: 100%;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .project-name {
+                font-size: 13px;
+            }
+
+            .workspace.collapsed .sidebar,
+            .sidebar {
+                width: 55px;
+                min-width: 55px;
+            }
+
+            .sidebar-label,
+            .nav-text {
+                display: none;
+            }
+
+            .sidebar-top {
+                justify-content: center;
+                padding: 5px;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 7px 3px;
+            }
+
+            .nav-number {
+                width: 28px;
+                height: 28px;
+            }
+
+            .info-grid,
+            .subproject-summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-scroll {
+                padding: 12px;
+            }
+
+            .content-toolbar {
+                padding: 8px 12px;
+            }
+
+            .table-search {
+                width: 100%;
+            }
+
+            .table-tools {
+                width: 100%;
+            }
+
+            .table-tools input {
+                flex: 1;
+            }
+
+            .modal-footer {
+                padding: 8px 10px;
+            }
+
+            .subproject-overlay {
+                padding: 10px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .header-actions .btn {
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+
+            .section-heading {
+                font-size: 19px;
+            }
+
+            .presentation-controls {
+                right: 8px !important;
+                bottom: 8px !important;
+            }
+        }
+
+        @media print {
+
+            .modal-header,
+            .sidebar,
+            .content-toolbar,
+            .modal-footer,
+            .presentation-controls {
+                display: none !important;
+            }
+
+            .content-scroll {
+                overflow: visible;
+            }
+
+            .table-container {
+                max-height: none;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+
+<body onkeydown="handleGlobalKeydown(event)">
+
+    <div class="open-page">
+        <button type="button" class="open-btn" onclick="openModal()">
+            Open Enterprise Project Review
+        </button>
+    </div>
+
+    <div class="modal" id="projectModal" onfullscreenchange="handleFullscreenChange()">
+        <div class="modal-window" id="modalWindow">
+
+            <div class="modal-header">
+                <div class="project-heading">
+                    <span class="project-code">ERP-2026-108</span>
+                    <h2 class="project-name">
+                        Global Cloud ERP &amp; Omnichannel CRM Transformation
+                    </h2>
+                </div>
+
+                <div class="header-actions">
+                    <button type="button" class="btn btn-warning" onclick="openSubprojectModal()">Subproject
+                        Details</button>
+                    <button type="button" class="btn btn-info" onclick="openGanttChartTab()">Gantt Chart</button>
+                    <button type="button" class="btn btn-info" onclick="openPertChartTab()">PERT Chart</button>
+                    <button type="button" class="btn btn-secondary" onclick="previousTab()">← Previous</button>
+                    <button type="button" class="btn btn-secondary" id="headerCounter">1 / 13</button>
+                    <button type="button" class="btn btn-secondary" onclick="nextTab()">Next →</button>
+                    <button type="button" class="btn btn-secondary" onclick="toggleFullScreen()">Full Screen</button>
+                    <button type="button" class="btn btn-primary" onclick="startPresentation()">Presentation</button>
+                    <button type="button" class="close-btn" onclick="closeModal()" aria-label="Close">×</button>
+                </div>
+            </div>
+
+            <div class="workspace" id="workspace">
+
+                <aside class="sidebar">
+                    <div class="sidebar-top">
+                        <span class="sidebar-label">PROJECT SECTIONS</span>
+                        <button type="button" class="collapse-btn" onclick="toggleSidebar()"
+                            title="Collapse sidebar">⇔</button>
+                    </div>
+                    <div class="sidebar-menu" id="sidebarMenu"></div>
+                </aside>
+
+                <main class="content-area">
+                    <div class="content-toolbar">
+                        <span class="breadcrumb" id="breadcrumb">01 / Project Details</span>
+                        <span class="section-count" id="sectionCount">Section 1 of 13</span>
+                    </div>
+
+                    <!-- PRESENTATION TOP BANNER WITH SUBPROJECT, GANTT & PERT BUTTONS -->
+                    <div class="presentation-banner">
+                        <span>ERP-2026-108 | Global Cloud ERP &amp; Omnichannel CRM Transformation</span>
+                        <div class="presentation-banner-right">
+                            <button type="button" class="btn btn-warning" onclick="openSubprojectModal()">
+                                Subproject Details
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="openGanttChartTab()">
+                                Gantt Chart
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="openPertChartTab()">
+                                PERT Chart
+                            </button>
+                            <span id="presentationCounter">1 / 13</span>
+                        </div>
+                    </div>
+
+                    <div class="content-scroll" id="contentScroll">
+                        <div id="pages"></div>
+                    </div>
+                </main>
+            </div>
+
+            <div class="modal-footer">
+                <span class="footer-counter" id="footerCounter">Section 1 of 13</span>
+                <div class="footer-actions">
+                    <button type="button" class="btn btn-secondary" onclick="previousTab()">← Previous</button>
+                    <button type="button" class="btn btn-primary" onclick="nextTab()">Next →</button>
+                </div>
+            </div>
+
+            <!-- PRESENTATION FLOATING HUD WITH SUBPROJECT, GANTT & PERT BUTTONS -->
+            <div class="presentation-controls">
+                <button type="button" class="hud-subproject-btn" onclick="openSubprojectModal()"
+                    aria-label="Subproject Details">
+                    Subproject Details
+                </button>
+                <button type="button" class="hud-chart-btn" onclick="openGanttChartTab()" aria-label="Open Gantt Chart">
+                    Gantt Chart
+                </button>
+                <button type="button" class="hud-chart-btn" onclick="openPertChartTab()" aria-label="Open PERT Chart">
+                    PERT Chart
+                </button>
+                <button type="button" onclick="previousTab()" aria-label="Previous section">←</button>
+                <span id="presentationHud">1 / 13</span>
+                <button type="button" onclick="nextTab()" aria-label="Next section">→</button>
+                <button type="button" onclick="exitPresentation()">Exit</button>
+            </div>
+
+        </div>
+
+        <!-- CITY-WISE SUBPROJECT DETAILS MODAL (READ-ONLY) -->
+        <div class="subproject-overlay" id="subprojectModal" onclick="handleSubprojectBackdrop(event)">
+            <div class="subproject-dialog" role="dialog" aria-modal="true" aria-labelledby="subprojectModalTitle">
+                <div class="subproject-header">
+                    <div class="subproject-title-wrap">
+                        <span class="project-code">ERP-2026-108</span>
+                        <h3 class="subproject-title" id="subprojectModalTitle">City-wise Regional Rollout Details
+                            (Read-Only)</h3>
+                    </div>
+                    <button type="button" class="close-btn" onclick="closeSubprojectModal()"
+                        aria-label="Close Subproject Details">×</button>
+                </div>
+
+                <div class="subproject-body">
+                    <div class="subproject-summary-grid">
+                        <div class="info-card">
+                            <div class="info-label">Delivery Hubs Covered</div>
+                            <div class="info-value">8 Office Hubs</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Active Workstreams</div>
+                            <div class="info-value">8 Regional Rollouts</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Combined Program Budget</div>
+                            <div class="info-value">₹240.00 Lakhs</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Overall Burn Rate</div>
+                            <div class="info-value"><span class="status green">80.6% Utilized</span></div>
+                        </div>
+                    </div>
+
+                    <div class="table-toolbar">
+                        <span class="table-title">City-wise Office Rollout Breakdown</span>
+                        <div class="table-tools">
+                            <select class="page-size" id="cityFilterSelect" onchange="filterSubprojects()"
+                                aria-label="Filter by city">
+                                <option value="ALL">All Office Locations</option>
+                                <option value="Pune">Pune</option>
+                                <option value="Bengaluru">Bengaluru</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Gurugram">Gurugram</option>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Kolkata">Kolkata</option>
+                            </select>
+                            <input class="table-search" id="subprojectSearchInput" type="search"
+                                oninput="filterSubprojects()" placeholder="Search workstream, lead, status..."
+                                aria-label="Search subproject records">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="subprojectTable">
+                            <thead>
+                                <tr>
+                                    <th>City</th>
+                                    <th>Workstream ID</th>
+                                    <th>Workstream Title</th>
+                                    <th>Regional Delivery Office</th>
+                                    <th>Delivery Lead</th>
+                                    <th>Allocated Budget</th>
+                                    <th>Actual Spend</th>
+                                    <th>Completion</th>
+                                    <th>Go-Live Date</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subprojectTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="subproject-footer">
+                    <span id="subprojectCountText">Showing 8 of 8 city-wise regional rollouts</span>
+                    <button type="button" class="btn btn-secondary" onclick="closeSubprojectModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =================================================
+           CITY-WISE REGIONAL SUBPROJECT DATA (CORPORATE)
+        ================================================= */
+
+        const citySubprojects = [
+            {
+                city: "Pune",
+                id: "WS-PUN-01",
+                title: "Core Cloud ERP Finance & Billing Engine",
+                centre: "Hinjawadi Phase 2 Tech Park, Pune",
+                lead: "Rohan Deshpande",
+                sanctioned: "₹52.00 Lakhs",
+                expenditure: "₹44.80 Lakhs",
+                progress: "88%",
+                pdc: "15 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "Primary engineering hub; UAT sign-off completed"
+            },
+            {
+                city: "Bengaluru",
+                id: "WS-BLR-02",
+                title: "Omnichannel CRM & Customer Portal",
+                centre: "Outer Ring Road Delivery Centre, Bengaluru",
+                lead: "Ananya Iyer",
+                sanctioned: "₹42.00 Lakhs",
+                expenditure: "₹35.20 Lakhs",
+                progress: "85%",
+                pdc: "15 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "API gateway load testing passed at 10k RPS"
+            },
+            {
+                city: "Hyderabad",
+                id: "WS-HYD-03",
+                title: "Legacy Data Migration & Warehouse ETL",
+                centre: "HITEC City Corporate Tower, Hyderabad",
+                lead: "Vikramaditya Rao",
+                sanctioned: "₹34.50 Lakhs",
+                expenditure: "₹28.10 Lakhs",
+                progress: "80%",
+                pdc: "15 Mar 2027",
+                status: "Timeline Extension",
+                badgeClass: "orange",
+                remarks: "Dry-run reconciliation for 12M customer records"
+            },
+            {
+                city: "Chennai",
+                id: "WS-CHN-04",
+                title: "Automated QA, Performance & Security Suite",
+                centre: "OMR IT Corridor Campus, Chennai",
+                lead: "Kavitha Subramanian",
+                sanctioned: "₹26.00 Lakhs",
+                expenditure: "₹21.40 Lakhs",
+                progress: "82%",
+                pdc: "15 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "SOC2 & ISO-27001 penetration audit cleared"
+            },
+            {
+                city: "Gurugram",
+                id: "WS-GGN-05",
+                title: "Enterprise Sales Ops & Dealer Onboarding",
+                centre: "Cyber Hub Corporate Office, Gurugram",
+                lead: "Amitabh Malhotra",
+                sanctioned: "₹24.50 Lakhs",
+                expenditure: "₹18.60 Lakhs",
+                progress: "76%",
+                pdc: "30 Apr 2027",
+                status: "In Progress",
+                badgeClass: "blue",
+                remarks: "North zone distributor training scheduled next week"
+            },
+            {
+                city: "Ahmedabad",
+                id: "WS-AMD-06",
+                title: "GST E-Invoicing & Compliance Connector",
+                centre: "SG Highway Business Centre, Ahmedabad",
+                lead: "Neha Shah",
+                sanctioned: "₹21.00 Lakhs",
+                expenditure: "₹17.10 Lakhs",
+                progress: "81%",
+                pdc: "15 Jan 2027",
+                status: "On Track",
+                badgeClass: "green",
+                remarks: "Real-time IRP webhook integration live in staging"
+            },
+            {
+                city: "Mumbai",
+                id: "WS-MUM-07",
+                title: "Payment Gateway & Treasury Reconciliation",
+                centre: "Bandra Kurla Complex (BKC) Office, Mumbai",
+                lead: "Arjun Kulkarni",
+                sanctioned: "₹22.50 Lakhs",
+                expenditure: "₹16.40 Lakhs",
+                progress: "75%",
+                pdc: "28 Feb 2027",
+                status: "In Progress",
+                badgeClass: "blue",
+                remarks: "Multi-bank virtual account settlement testing"
+            },
+            {
+                city: "Kolkata",
+                id: "WS-KOL-08",
+                title: "Executive BI Analytics & Mobile Dashboard",
+                centre: "Salt Lake Sector V Office, Kolkata",
+                lead: "Sneha Chatterjee",
+                sanctioned: "₹17.50 Lakhs",
+                expenditure: "₹11.90 Lakhs",
+                progress: "70%",
+                pdc: "15 Mar 2027",
+                status: "At Risk",
+                badgeClass: "red",
+                remarks: "Third-party BI connector licensing delayed"
+            }
+        ];
+
+        /* =================================================
+           PROJECT SECTIONS (PRIVATE ENTERPRISE DATA)
+        ================================================= */
+
+        const sections = [
+            {
+                name: "Project Details",
+                description: "Executive summary, business objectives, scope and delivery status.",
+                columns: ["Attribute", "Project Information"],
+                rows: [
+                    ["Project Name", "Global Cloud ERP & Omnichannel CRM Transformation"],
+                    ["Delivery Head", "Rohan Deshpande (VP - Enterprise Platforms)"],
+                    ["Project Category", "Digital Transformation / SaaS Migration"],
+                    ["Business Objective", "Consolidate fragmented legacy billing, inventory and CRM tools into a unified cloud platform."],
+                    ["Project Scope", "Cloud ERP core, Omnichannel CRM, automated GST/payment connectors and BI reporting across 8 offices."],
+                    ["Kickoff Date", "15 January 2025"],
+                    ["Target Go-Live", "15 January 2027"],
+                    ["Approved Budget", "₹240.00 Lakhs"],
+                    ["Actual Spend", "₹193.50 Lakhs"],
+                    ["Overall Health", "Green - On Track"]
+                ]
+            },
+            {
+                name: "Project Team",
+                description: "Engineering leadership, product owners and resource allocation.",
+                columns: ["Employee ID", "Name", "Role / Designation", "Workstream Responsibility", "Allocation", "Onboarded Date", "Status", "Remarks"],
+                rows: []
+            },
+            {
+                name: "Deliverables & Scope",
+                description: "Release deliverables, acceptance criteria and rollout progress.",
+                columns: ["Deliverable ID", "Deliverable Title", "Target Date", "Actual Date", "Feature Owner", "Target Stage", "Current Stage", "Status", "Completion", "Sign-Off Artifact", "Remarks"],
+                rows: [
+                    ["DEL-01", "Cloud Architecture & Multi-Tenant Blueprint", "30 Jun 2025", "28 Jun 2025", "Rohan Deshpande", "Prod Ready", "Prod Ready", "Completed", "100%", "Architecture Sign-off", "Approved by CTO"],
+                    ["DEL-02", "Omnichannel CRM & Self-Service Portal", "30 Jun 2026", "-", "Ananya Iyer", "UAT", "UAT", "In Progress", "85%", "UAT Test Summary", "Pilot live in Pune"],
+                    ["DEL-03", "ERP Finance, Inventory & GST Engine", "30 Sep 2026", "-", "Neha Shah", "UAT", "Staging", "In Progress", "78%", "Integration Logs", "Staging sign-off due"],
+                    ["DEL-04", "Enterprise Cutover & Production Go-Live", "15 Jan 2027", "-", "Release Team", "Production", "Pre-Prod", "Pending", "25%", "Go-Live Checklist", "Scheduled Q1 2027"]
+                ]
+            },
+            {
+                name: "Milestones & Schedule",
+                description: "Release roadmap, sprint milestones and schedule adherence.",
+                columns: ["Milestone ID", "Milestone Name", "Planned Start", "Planned End", "Actual Start", "Actual End", "Duration", "Dependency", "Milestone Owner", "Progress", "Status", "Variance Days", "Remarks"],
+                rows: [
+                    ["M-001", "Discovery & Cloud Solution Blueprint", "Jan 2025", "Mar 2025", "Jan 2025", "Mar 2025", "3 Months", "Kickoff", "Rohan Deshpande", "100%", "Completed", "0", "Signed off on schedule"],
+                    ["M-002", "Core ERP & CRM Module Build", "Apr 2025", "Dec 2025", "Apr 2025", "Nov 2025", "9 Months", "M-001", "Ananya Iyer", "100%", "Completed", "-12", "Delivered 12 days early"],
+                    ["M-003", "API Integrations & Data Migration", "Jan 2026", "Jun 2026", "Jan 2026", "-", "6 Months", "M-002", "Vikramaditya Rao", "80%", "In Progress", "0", "Final batch dry-run"],
+                    ["M-004", "Pan-India UAT & Production Cutover", "Jul 2026", "Dec 2026", "-", "-", "6 Months", "M-003", "Release Team", "25%", "Pending", "0", "On track for Q1 cutover"]
+                ]
+            },
+            {
+                name: "Project Documents",
+                description: "SOWs, architecture specs, security audits and release sign-offs.",
+                columns: ["Doc ID", "Document Title", "Category", "Version", "Uploaded Date", "Author", "Approver", "Approval Date", "Approval Status", "Access Level", "Remarks"],
+                rows: [
+                    ["DOC-01", "Master_Statement_of_Work_SOW.pdf", "Contract / SOW", "1.0", "10 Jan 2025", "Program PMO", "VP Engineering", "14 Jan 2025", "Approved", "Confidential", "Executed baseline"],
+                    ["DOC-02", "Q3_2026_Executive_SteerCo_Deck.pdf", "Status Report", "2.1", "15 Oct 2026", "Rohan Deshpande", "Steering Committee", "-", "Under Review", "Internal", "Monthly review deck"],
+                    ["DOC-03", "SOC2_Type2_Security_Audit_Report.pdf", "Compliance", "1.0", "20 Oct 2026", "InfoSec Team", "CISO Office", "25 Oct 2026", "Approved", "Restricted", "Zero critical findings"],
+                    ["DOC-04", "Data_Migration_Cutover_Runbook.docx", "Technical Spec", "1.2", "10 Nov 2026", "Vikramaditya Rao", "Solution Architect", "-", "Draft", "Internal", "Final review pending"]
+                ]
+            },
+            {
+                name: "Budget & Utilization",
+                description: "Departmental budget allocation, actual spend and remaining balance.",
+                columns: ["Cost Category", "Approved Budget", "Released", "Actual Spend", "Committed POs", "Available Balance", "Burn Rate", "Fiscal Year", "Remarks"],
+                rows: [
+                    ["Cloud Infrastructure & SaaS", "95.00", "95.00", "82.50", "4.00", "8.50", "86.8%", "FY 2026-27", "AWS & CRM licenses"],
+                    ["Engineering & Consulting", "85.00", "80.00", "68.20", "5.00", "11.80", "80.2%", "FY 2026-27", "Within sprint budget"],
+                    ["Security & QA Tools", "35.00", "30.00", "24.80", "2.00", "8.20", "70.9%", "FY 2026-27", "Load testing suite"],
+                    ["Training & Change Mgmt", "25.00", "20.00", "18.00", "1.50", "5.50", "72.0%", "FY 2026-27", "Regional workshops"]
+                ]
+            },
+            {
+                name: "Cost Enhancement",
+                description: "Change requests (CRs) requiring incremental budget approval.",
+                columns: ["CR ID", "Cost Category", "Baseline Budget", "Additional Ask", "Revised Budget", "Business Justification", "Raised Date", "Reviewer", "Approval Status", "Remarks"],
+                rows: [
+                    ["CR-101", "Cloud Infrastructure & SaaS", "95.00", "14.00", "109.00", "Additional multi-region disaster recovery (DR) failover nodes.", "10 Oct 2026", "Finance Controller", "Under Review", "CFO sign-off scheduled"],
+                    ["CR-102", "Training & Change Mgmt", "25.00", "4.50", "29.50", "Extended onboarding workshops for 120 distributor admins.", "14 Oct 2026", "VP Operations", "Pending", "Awaiting SteerCo"]
+                ]
+            },
+            {
+                name: "PDC Extension",
+                description: "Schedule baseline extension requests and impact assessment.",
+                columns: ["Request ID", "Baseline Go-Live", "Proposed Go-Live", "Extension Duration", "Root Cause", "Business Impact", "Cost Impact", "Requested By", "Status", "Decision Date", "Remarks"],
+                rows: [
+                    ["EXT-01", "15 Jan 2027", "15 Apr 2027", "3 Months", "Legacy ERP schema cleanup and year-end accounting freeze.", "Zero disruption to Q4 billing", "Nil", "Rohan Deshpande", "Under Review", "-", "Recommended by PMO"]
+                ]
+            },
+            {
+                name: "Procurement & Equipment",
+                description: "Vendor contracts, SaaS subscriptions and hardware purchase orders.",
+                columns: ["PO Number", "Item / Subscription Description", "Vendor", "Qty", "Unit Cost", "Total Cost", "Order Date", "Expected Delivery", "Actual Delivery", "QA / Activation", "Payment Status", "PO Status", "Remarks"],
+                rows: [
+                    ["PO-2025-401", "AWS Enterprise Cloud Reserved Instances (2 Yr)", "Amazon Web Services", "1", "48.00", "48.00", "12 Feb 2025", "15 Feb 2025", "15 Feb 2025", "Provisioned", "Paid", "Completed", "Active prod & staging VPC"],
+                    ["PO-2025-518", "Enterprise CRM & Service Desk Licenses", "Salesforce India", "150", "0.23", "34.50", "10 Apr 2025", "20 Apr 2025", "20 Apr 2025", "Activated", "Paid", "Completed", "All seats assigned"],
+                    ["PO-2026-119", "BI Analytics & Executive Dashboard Connectors", "Tableau / BI Corp", "25", "0.46", "11.50", "15 Sep 2026", "30 Nov 2026", "-", "Pending", "Invoiced", "In Progress", "Vendor provisioning keys"]
+                ]
+            },
+            {
+                name: "Risks & Mitigation",
+                description: "Delivery risks, severity ratings and active mitigation owners.",
+                columns: ["Risk ID", "Risk Description", "Category", "Probability", "Impact", "Severity", "Mitigation Action Plan", "Risk Owner", "Logged Date", "Target Date", "Status", "Residual Risk", "Remarks"],
+                rows: [
+                    ["RSK-01", "Legacy customer records contain duplicate tax IDs.", "Data Quality", "Medium", "High", "High", "Automated deduplication script and pre-cutover data freeze.", "Vikramaditya Rao", "10 Aug 2026", "20 Dec 2026", "Open", "Low", "92% records cleaned"],
+                    ["RSK-02", "Peak festive traffic latency on payment webhooks.", "Performance", "Low", "Medium", "Medium", "Added asynchronous message queue and auto-scaling workers.", "Ananya Iyer", "12 Sep 2026", "15 Dec 2026", "In Progress", "Low", "Load test passed"]
+                ]
+            },
+            {
+                name: "Issues & Bottlenecks",
+                description: "Open blockers, escalation owners and resolution timelines.",
+                columns: ["Issue ID", "Issue Summary", "Category", "Priority", "Reported Date", "Reported By", "Assigned To", "Resolution Plan", "Target Date", "Resolved Date", "Status", "Escalated To", "Remarks"],
+                rows: [
+                    ["ISS-01", "Sandbox rate-limit throttling on third-party GST API.", "Integration", "High", "08 Nov 2026", "Ahmedabad Team", "Neha Shah", "Whitelisted corporate static IPs and increased burst quota.", "12 Dec 2026", "-", "Open", "VP Engineering", "Vendor ticket #8841"],
+                    ["ISS-02", "Delay in BI connector license key issuance.", "Procurement", "Medium", "14 Nov 2026", "Kolkata Team", "Sneha Chatterjee", "Expediting contract addendum with vendor account manager.", "18 Dec 2026", "-", "In Progress", "Procurement Head", "Follow-up active"]
+                ]
+            },
+            {
+                name: "Progress & KPIs",
+                description: "Engineering velocity, system SLA metrics and business KPIs.",
+                columns: ["KPI ID", "Performance Metric", "Unit", "Baseline", "Target", "Actual", "Last Month", "Current", "Measured On", "Cadence", "Metric Owner", "Achievement", "Status", "Remarks"],
+                rows: [
+                    ["KPI-01", "API P95 Response Latency", "ms", "480", "150", "132", "165", "132", "25 Nov 2026", "Weekly", "Ananya Iyer", "100%", "Exceeded", "Meets SLA target"],
+                    ["KPI-02", "Automated Test Coverage", "Percentage", "45%", "90%", "86%", "81%", "86%", "25 Nov 2026", "Sprint", "Kavitha Subramanian", "95%", "On Track", "CI/CD pipeline active"]
+                ]
+            },
+            {
+                name: "Review Minutes & Sign-off",
+                description: "Steering committee decisions, action items and executive sign-off.",
+                columns: ["Meeting ID", "Meeting Date", "Forum", "Chair", "Attendees", "Agenda", "Key Highlights", "Decisions Taken", "MOM Ref", "Next Review", "Status"],
+                rows: [
+                    ["REV-2026-11", "25 Nov 2026", "Monthly SteerCo", "CTO & VP Engineering", "All 8 City Leads", "Q4 UAT readiness, budget burn & CR review.", "CRM and ERP core modules completed; security audit cleared.", "Approve DR failover CR and finalize Dec data freeze.", "MOM-1125", "22 Dec 2026", "Signed Off"]
+                ]
+            }
+        ];
+
+        /* =================================================
+           GENERATE 50 CORPORATE TEAM MEMBER RECORDS
+        ================================================= */
+
+        const teamNames = [
+            "Rohan Deshpande", "Ananya Iyer", "Vikramaditya Rao",
+            "Kavitha Subramanian", "Amitabh Malhotra", "Neha Shah",
+            "Arjun Kulkarni", "Sneha Chatterjee", "Siddharth Joshi",
+            "Meera Nair"
+        ];
+
+        const designations = [
+            "Engineering Manager", "Solution Architect", "Senior Full-Stack Dev",
+            "Cloud DevOps Engineer", "QA Automation Lead"
+        ];
+
+        const responsibilities = [
+            "Overall program delivery and SteerCo reporting",
+            "Microservices architecture and API gateway",
+            "ERP billing and CRM frontend modules",
+            "AWS Kubernetes cluster and CI/CD pipelines",
+            "Automated regression and load testing"
+        ];
+
+        for (let i = 1; i <= 50; i++) {
+            const nameIndex = (i - 1) % teamNames.length;
+            const roleIndex = (i - 1) % designations.length;
+
+            sections[1].rows.push([
+                "EMP-" + String(1000 + i),
+                teamNames[nameIndex] + (i > 10 ? " " + Math.ceil(i / 10) : ""),
+                designations[roleIndex],
+                responsibilities[roleIndex],
+                i % 3 === 0 ? "80%" : "100%",
+                "15 Jan 2025",
+                i % 8 === 0 ? "PTO / Leave" : "Active",
+                i === 1 ? "Program Delivery Head" :
+                    i === 2 ? "Lead Architect" : "Core agile squad member"
+            ]);
+        }
+
+        /* =================================================
+           SAFE TEXT DISPLAY
+        ================================================= */
+
+        function escapeHTML(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* =================================================
+           GANTT CHART IN NEW BROWSER TAB
+        ================================================= */
+
+        function openGanttChartTab() {
+            const ganttTasks = [
+                {id: "M-001", task: "Discovery & Cloud Solution Blueprint", owner: "Rohan Deshpande", startMonth: 0, spanMonths: 3, progress: 100, status: "Completed", color: "#287a4b"},
+                {id: "DEL-01", task: "Multi-Tenant Architecture Sign-off", owner: "Rohan Deshpande", startMonth: 2, spanMonths: 4, progress: 100, status: "Completed", color: "#287a4b"},
+                {id: "M-002", task: "Core ERP & Omnichannel CRM Build", owner: "Ananya Iyer", startMonth: 3, spanMonths: 9, progress: 100, status: "Completed", color: "#287a4b"},
+                {id: "M-003", task: "API Integrations & Legacy Data Migration", owner: "Vikramaditya Rao", startMonth: 12, spanMonths: 6, progress: 80, status: "In Progress", color: "#405f7a"},
+                {id: "DEL-03", task: "GST E-Invoicing & Treasury Connectors", owner: "Neha Shah", startMonth: 15, spanMonths: 6, progress: 78, status: "In Progress", color: "#405f7a"},
+                {id: "M-004", task: "Pan-India UAT & Production Cutover", owner: "Release Team", startMonth: 18, spanMonths: 6, progress: 25, status: "Active / Planned", color: "#a66b16"},
+                {id: "EXT-01", task: "Post-Cutover Hypercare & Stabilization", owner: "Rohan Deshpande", startMonth: 24, spanMonths: 3, progress: 0, status: "Proposed Buffer", color: "#b33c3c"}
+            ];
+
+            const months = [
+                "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25",
+                "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25",
+                "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26",
+                "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26", "Dec 26",
+                "Jan 27", "Feb 27", "Mar 27"
+            ];
+
+            let headerCells = "";
+            for (let m = 0; m < months.length; m++) {
+                headerCells += "<th>" + months[m] + "</th>";
+            }
+
+            let rowsHTML = "";
+            for (let t = 0; t < ganttTasks.length; t++) {
+                const item = ganttTasks[t];
+                const leftPct = (item.startMonth / months.length) * 100;
+                const widthPct = (item.spanMonths / months.length) * 100;
+
+                rowsHTML += "<tr>";
+                rowsHTML += "<td class='sticky-col'><strong>" + item.id + "</strong></td>";
+                rowsHTML += "<td class='task-col'>" + item.task + "<div class='sub-meta'>" + item.owner + "</div></td>";
+                rowsHTML += "<td class='status-col'>" + item.progress + "% (" + item.status + ")</td>";
+                rowsHTML += "<td colspan='" + months.length + "' class='timeline-cell'>";
+                rowsHTML += "<div class='bar-track'>";
+                rowsHTML += "<div class='bar-fill' style='left:" + leftPct + "%; width:" + widthPct + "%; background:" + item.color + ";'>";
+                rowsHTML += "<span>" + item.progress + "%</span>";
+                rowsHTML += "</div></div></td></tr>";
+            }
+
+            const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gantt Chart - ERP-2026-108</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #303943; background: #f8fafc; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #ffffff; border-bottom: 1px solid #dce1e6; }
+    .topbar h2 { margin: 0; font-size: 18px; color: #304b63; }
+    .badge { background: #eaf0f5; color: #304b63; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+    .btn { padding: 8px 14px; border-radius: 4px; border: 1px solid #cbd2d9; background: #ffffff; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn-primary { background: #405f7a; color: #ffffff; border-color: #405f7a; }
+    .legend { display: flex; gap: 18px; padding: 12px 24px; font-size: 12px; background: #ffffff; border-bottom: 1px solid #e7eaed; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .wrap { padding: 20px 24px; overflow-x: auto; }
+    table { width: max-content; min-width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #dce1e6; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    th { background: #edf1f4; color: #344656; font-weight: bold; white-space: nowrap; }
+    .sticky-col { position: sticky; left: 0; background: #f8fafc; z-index: 2; min-width: 75px; }
+    .task-col { min-width: 260px; }
+    .status-col { min-width: 145px; white-space: nowrap; }
+    .sub-meta { font-size: 11px; color: #77838e; margin-top: 3px; }
+    .timeline-cell { padding: 8px 0; background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px); background-size: calc(100% / 27) 100%; }
+    .bar-track { position: relative; width: 100%; height: 24px; }
+    .bar-fill { position: absolute; top: 2px; height: 20px; border-radius: 4px; color: #ffffff; font-size: 11px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+    @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+    <div class="topbar">
+        <div>
+            <span class="badge">ERP-2026-108</span>
+            <h2 style="display:inline;">Release Roadmap Gantt Chart (Jan 2025 – Mar 2027)</h2>
+        </div>
+        <div class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">Print Gantt Chart</button>
+            <button class="btn" onclick="window.close()">Close Tab</button>
+        </div>
+    </div>
+    <div class="legend">
+        <span><i class="dot" style="background:#287a4b;"></i>Completed</span>
+        <span><i class="dot" style="background:#405f7a;"></i>In Progress</span>
+        <span><i class="dot" style="background:#a66b16;"></i>Active / Planned</span>
+        <span><i class="dot" style="background:#b33c3c;"></i>Proposed Hypercare Buffer (3 Months)</span>
+    </div>
+    <div class="wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="sticky-col">ID</th>
+                    <th>Workstream / Milestone</th>
+                    <th>Progress &amp; Status</th>
+                    ${headerCells}
+                </tr>
+            </thead>
+            <tbody>
+                ${rowsHTML}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>`;
+
+            const newWin = window.open("", "_blank");
+            if (newWin) {
+                newWin.document.open();
+                newWin.document.write(html);
+                newWin.document.close();
+            } else {
+                alert("Please allow pop-ups in your browser to open the Gantt Chart in a new tab.");
+            }
+        }
+
+        /* =================================================
+           PERT CHART IN NEW BROWSER TAB (ORTHOGONAL NETWORK)
+        ================================================= */
+
+        function openPertChartTab() {
+            const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PERT Network Chart - ERP-2026-108</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #303943; background: #f8fafc; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #ffffff; border-bottom: 1px solid #dce1e6; }
+    .topbar h2 { margin: 0; font-size: 18px; color: #304b63; }
+    .badge { background: #eaf0f5; color: #304b63; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+    .btn { padding: 8px 14px; border-radius: 4px; border: 1px solid #cbd2d9; background: #ffffff; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn-primary { background: #405f7a; color: #ffffff; border-color: #405f7a; }
+    .legend { display: flex; gap: 20px; padding: 12px 24px; font-size: 12px; background: #ffffff; border-bottom: 1px solid #e7eaed; align-items: center; flex-wrap: wrap; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    .canvas-wrap { padding: 24px; overflow-x: auto; }
+    .diagram-box { background: #ffffff; border: 1px solid #dce1e6; border-radius: 6px; padding: 20px; min-width: 1120px; }
+    .summary-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #ffffff; font-size: 12px; }
+    .summary-table th, .summary-table td { border: 1px solid #dce1e6; padding: 10px 12px; text-align: left; }
+    .summary-table th { background: #edf1f4; color: #344656; }
+    .crit-tag { background: #fbecec; color: #b33c3c; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+    .non-crit-tag { background: #e8f4ec; color: #287a4b; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+    @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+    <div class="topbar">
+        <div>
+            <span class="badge">ERP-2026-108</span>
+            <h2 style="display:inline;">PERT Dependency Network &amp; Critical Path Diagram</h2>
+        </div>
+        <div class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">Print PERT Chart</button>
+            <button class="btn" onclick="window.close()">Close Tab</button>
+        </div>
+    </div>
+    <div class="legend">
+        <span><i class="swatch" style="background:#fbecec; border:2px solid #b33c3c;"></i><strong>Critical Path Workstream (Slack = 0 Months)</strong></span>
+        <span><i class="swatch" style="background:#eaf0f5; border:2px solid #405f7a;"></i>Non-Critical Parallel Workstream (Slack &gt; 0)</span>
+        <span><strong>Box Format:</strong> ES | Duration | EF (Top) &bull; LS | Slack | LF (Bottom)</span>
+    </div>
+    <div class="canvas-wrap">
+        <div class="diagram-box">
+            <svg width="1100" height="410" viewBox="0 0 1100 410" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="arrowCrit" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#b33c3c" />
+                    </marker>
+                    <marker id="arrowNorm" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#405f7a" />
+                    </marker>
+                </defs>
+
+                <!-- ORTHOGONAL CONNECTORS -->
+                <polyline points="230,110 295,110" fill="none" stroke="#b33c3c" stroke-width="2.5" marker-end="url(#arrowCrit)" />
+                <polyline points="230,110 262,110 262,285 295,285" fill="none" stroke="#405f7a" stroke-width="2" marker-end="url(#arrowNorm)" />
+                <polyline points="505,110 575,110" fill="none" stroke="#b33c3c" stroke-width="2.5" marker-end="url(#arrowCrit)" />
+                <polyline points="505,285 575,285" fill="none" stroke="#405f7a" stroke-width="2" marker-end="url(#arrowNorm)" />
+                <polyline points="785,110 855,110" fill="none" stroke="#b33c3c" stroke-width="2.5" marker-end="url(#arrowCrit)" />
+                <polyline points="785,285 820,285 820,110 855,110" fill="none" stroke="#405f7a" stroke-width="2" marker-end="url(#arrowNorm)" />
+
+                <!-- NODE 1: M-001 (CRITICAL) -->
+                <g transform="translate(20,45)">
+                    <rect width="210" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="210" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="210" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 0 | Dur: 3m | EF: 3</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-001: Cloud Blueprint</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Multi-Tenant Architecture (100%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 0 | Slack: 0m | LF: 3</text>
+                </g>
+
+                <!-- NODE 2: M-002 (CRITICAL) -->
+                <g transform="translate(300,45)">
+                    <rect width="205" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 3 | Dur: 9m | EF: 12</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-002: Core ERP &amp; CRM</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Billing &amp; Portal Modules (100%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 3 | Slack: 0m | LF: 12</text>
+                </g>
+
+                <!-- NODE 3: DEL-01 (NON-CRITICAL) -->
+                <g transform="translate(300,220)">
+                    <rect width="205" height="130" rx="5" fill="#eaf0f5" stroke="#405f7a" stroke-width="2" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#405f7a" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#405f7a" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#304b63">ES: 3 | Dur: 4m | EF: 7</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">DEL-01: AWS VPC Setup</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">CI/CD &amp; Security Controls (100%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#304b63">LS: 8 | Slack: 5m | LF: 12</text>
+                </g>
+
+                <!-- NODE 4: M-003 (CRITICAL) -->
+                <g transform="translate(580,45)">
+                    <rect width="205" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 12 | Dur: 6m | EF: 18</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-003: Data Migration</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">ETL &amp; API Gateway (80%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 12 | Slack: 0m | LF: 18</text>
+                </g>
+
+                <!-- NODE 5: DEL-03 (NON-CRITICAL) -->
+                <g transform="translate(580,220)">
+                    <rect width="205" height="130" rx="5" fill="#eaf0f5" stroke="#405f7a" stroke-width="2" />
+                    <line x1="0" y1="30" x2="205" y2="30" stroke="#405f7a" />
+                    <line x1="0" y1="98" x2="205" y2="98" stroke="#405f7a" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#304b63">ES: 7 | Dur: 6m | EF: 13</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">DEL-03: GST &amp; Banking</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">E-Invoicing Webhooks (78%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#304b63">LS: 12 | Slack: 5m | LF: 18</text>
+                </g>
+
+                <!-- NODE 6: M-004 (CRITICAL) -->
+                <g transform="translate(860,45)">
+                    <rect width="215" height="130" rx="5" fill="#fbecec" stroke="#b33c3c" stroke-width="2.5" />
+                    <line x1="0" y1="30" x2="215" y2="30" stroke="#b33c3c" />
+                    <line x1="0" y1="98" x2="215" y2="98" stroke="#b33c3c" />
+                    <text x="12" y="20" font-size="11" font-weight="bold" fill="#b33c3c">ES: 18 | Dur: 6m | EF: 24</text>
+                    <text x="12" y="54" font-size="13" font-weight="bold" fill="#303943">M-004: Prod Cutover</text>
+                    <text x="12" y="74" font-size="11" fill="#515b65">Pan-India Go-Live (25%)</text>
+                    <text x="12" y="118" font-size="11" font-weight="bold" fill="#b33c3c">LS: 18 | Slack: 0m | LF: 24</text>
+                </g>
+            </svg>
+        </div>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Workstream ID</th>
+                    <th>Workstream Name</th>
+                    <th>Predecessor</th>
+                    <th>Duration</th>
+                    <th>Earliest Start / Finish</th>
+                    <th>Latest Start / Finish</th>
+                    <th>Total Slack</th>
+                    <th>Path Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>M-001</strong></td>
+                    <td>Discovery &amp; Cloud Solution Blueprint</td>
+                    <td>Kickoff</td>
+                    <td>3 Months</td>
+                    <td>Month 0 &rarr; Month 3</td>
+                    <td>Month 0 &rarr; Month 3</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+                <tr>
+                    <td><strong>M-002</strong></td>
+                    <td>Core ERP &amp; Omnichannel CRM Build</td>
+                    <td>M-001</td>
+                    <td>9 Months</td>
+                    <td>Month 3 &rarr; Month 12</td>
+                    <td>Month 3 &rarr; Month 12</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+                <tr>
+                    <td><strong>DEL-01</strong></td>
+                    <td>AWS VPC &amp; CI/CD Pipeline Setup</td>
+                    <td>M-001</td>
+                    <td>4 Months</td>
+                    <td>Month 3 &rarr; Month 7</td>
+                    <td>Month 8 &rarr; Month 12</td>
+                    <td>5 Months</td>
+                    <td><span class="non-crit-tag">Non-Critical</span></td>
+                </tr>
+                <tr>
+                    <td><strong>M-003</strong></td>
+                    <td>API Integrations &amp; Legacy Data Migration</td>
+                    <td>M-002</td>
+                    <td>6 Months</td>
+                    <td>Month 12 &rarr; Month 18</td>
+                    <td>Month 12 &rarr; Month 18</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+                <tr>
+                    <td><strong>DEL-03</strong></td>
+                    <td>GST E-Invoicing &amp; Treasury Connectors</td>
+                    <td>DEL-01</td>
+                    <td>6 Months</td>
+                    <td>Month 7 &rarr; Month 13</td>
+                    <td>Month 12 &rarr; Month 18</td>
+                    <td>5 Months</td>
+                    <td><span class="non-crit-tag">Non-Critical</span></td>
+                </tr>
+                <tr>
+                    <td><strong>M-004</strong></td>
+                    <td>Pan-India UAT &amp; Production Cutover</td>
+                    <td>M-003, DEL-03</td>
+                    <td>6 Months</td>
+                    <td>Month 18 &rarr; Month 24</td>
+                    <td>Month 18 &rarr; Month 24</td>
+                    <td>0 Months</td>
+                    <td><span class="crit-tag">Critical Path</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>`;
+
+            const newWin = window.open("", "_blank");
+            if (newWin) {
+                newWin.document.open();
+                newWin.document.write(html);
+                newWin.document.close();
+            } else {
+                alert("Please allow pop-ups in your browser to open the PERT Chart in a new tab.");
+            }
+        }
+
+        /* =================================================
+           CITY-WISE SUBPROJECT MODAL FUNCTIONS
+        ================================================= */
+
+        function renderSubprojectRows(filteredList) {
+            const tbody = document.getElementById("subprojectTableBody");
+            const countText = document.getElementById("subprojectCountText");
+            let html = "";
+
+            for (let i = 0; i < filteredList.length; i++) {
+                const item = filteredList[i];
+                html += "<tr>";
+                html += "<td>" + escapeHTML(item.city) + "</td>";
+                html += "<td>" + escapeHTML(item.id) + "</td>";
+                html += "<td>" + escapeHTML(item.title) + "</td>";
+                html += "<td>" + escapeHTML(item.centre) + "</td>";
+                html += "<td>" + escapeHTML(item.lead) + "</td>";
+                html += "<td>" + escapeHTML(item.sanctioned) + "</td>";
+                html += "<td>" + escapeHTML(item.expenditure) + "</td>";
+                html += "<td>" + escapeHTML(item.progress) + "</td>";
+                html += "<td>" + escapeHTML(item.pdc) + "</td>";
+                html += '<td><span class="status ' + escapeHTML(item.badgeClass) + '">' + escapeHTML(item.status) + "</span></td>";
+                html += "<td>" + escapeHTML(item.remarks) + "</td>";
+                html += "</tr>";
+            }
+
+            tbody.innerHTML = html;
+            countText.textContent = "Showing " + filteredList.length + " of " + citySubprojects.length + " city-wise regional rollouts";
+        }
+
+        function filterSubprojects() {
+            const selectedCity = document.getElementById("cityFilterSelect").value;
+            const searchQuery = document.getElementById("subprojectSearchInput").value.toLowerCase().trim();
+            const result = [];
+
+            for (let i = 0; i < citySubprojects.length; i++) {
+                const item = citySubprojects[i];
+                const matchesCity = (selectedCity === "ALL" || item.city === selectedCity);
+
+                const rowText = (
+                    item.city + " " +
+                    item.id + " " +
+                    item.title + " " +
+                    item.centre + " " +
+                    item.lead + " " +
+                    item.status + " " +
+                    item.remarks
+                ).toLowerCase();
+
+                const matchesSearch = rowText.indexOf(searchQuery) !== -1;
+
+                if (matchesCity && matchesSearch) {
+                    result.push(item);
+                }
+            }
+
+            renderSubprojectRows(result);
+        }
+
+        function openSubprojectModal() {
+            document.getElementById("cityFilterSelect").value = "ALL";
+            document.getElementById("subprojectSearchInput").value = "";
+            renderSubprojectRows(citySubprojects);
+            document.getElementById("subprojectModal").classList.add("open");
+        }
+
+        function closeSubprojectModal() {
+            document.getElementById("subprojectModal").classList.remove("open");
+        }
+
+        function handleSubprojectBackdrop(event) {
+            if (event.target === document.getElementById("subprojectModal")) {
+                closeSubprojectModal();
+            }
+        }
+
+        /* =================================================
+           GENERATE SIDEBAR (INLINE ONCLICK - NO EVENT LISTENER)
+        ================================================= */
+
+        const sidebarMenu = document.getElementById("sidebarMenu");
+        const pagesContainer = document.getElementById("pages");
+
+        function createSidebar() {
+            let sidebarHTML = "";
+
+            for (let index = 0; index < sections.length; index++) {
+                const section = sections[index];
+                const activeClass = (index === 0) ? " active" : "";
+                const numLabel = String(index + 1).padStart(2, "0");
+
+                sidebarHTML += '<button type="button" class="nav-item' + activeClass + '" onclick="showTab(' + index + ')">';
+                sidebarHTML += '<span class="nav-number">' + numLabel + '</span>';
+                sidebarHTML += '<span class="nav-text">' + escapeHTML(section.name) + '</span>';
+                sidebarHTML += '</button>';
+            }
+
+            sidebarMenu.innerHTML = sidebarHTML;
+        }
+
+        /* =================================================
+           GENERATE PAGES AND TABLES (INLINE ONINPUT / ONCHANGE)
+        ================================================= */
+
+        const tableStates = [];
+
+        function createPages() {
+            let pagesHTML = "";
+
+            for (let index = 0; index < sections.length; index++) {
+                const section = sections[index];
+                const activeClass = (index === 0) ? " active" : "";
+                const tableTitle = (index === 1) ? "Agile Squad Members" : escapeHTML(section.name) + " Records";
+
+                pagesHTML += '<section class="page' + activeClass + '" id="sectionPage-' + index + '">';
+                pagesHTML += '<h2 class="section-heading">' + escapeHTML(section.name) + '</h2>';
+                pagesHTML += '<p class="section-description">' + escapeHTML(section.description) + '</p>';
+
+                if (index === 0) {
+                    pagesHTML += '<div class="info-grid">';
+                    pagesHTML += '<div class="info-card"><div class="info-label">Project Code</div><div class="info-value">ERP-2026-108</div></div>';
+                    pagesHTML += '<div class="info-card"><div class="info-label">Delivery Health</div><div class="info-value"><span class="status green">Green - On Track</span></div></div>';
+                    pagesHTML += '<div class="info-card"><div class="info-label">Delivery Head</div><div class="info-value">Rohan Deshpande</div></div>';
+                    pagesHTML += '<div class="info-card"><div class="info-label">Program Type</div><div class="info-value">SaaS &amp; Cloud Transformation</div></div>';
+                    pagesHTML += '<div class="info-card"><div class="info-label">Kickoff Date</div><div class="info-value">15 January 2025</div></div>';
+                    pagesHTML += '<div class="info-card"><div class="info-label">Target Go-Live</div><div class="info-value">15 January 2027</div></div>';
+                    pagesHTML += '</div>';
+                }
+
+                pagesHTML += '<div class="table-toolbar">';
+                pagesHTML += '<span class="table-title">' + tableTitle + '</span>';
+                pagesHTML += '<div class="table-tools">';
+                pagesHTML += '<input class="table-search" id="tableSearch-' + index + '" type="search" oninput="handleTableSearch(' + index + ')" placeholder="Search records..." aria-label="Search table records">';
+                pagesHTML += '<select class="page-size" id="pageSize-' + index + '" onchange="handlePageSizeChange(' + index + ')" aria-label="Rows per page">';
+                pagesHTML += '<option value="10">10 rows</option>';
+                pagesHTML += '<option value="25">25 rows</option>';
+                pagesHTML += '<option value="50">50 rows</option>';
+                pagesHTML += '<option value="100">100 rows</option>';
+                pagesHTML += '</select>';
+                pagesHTML += '</div></div>';
+
+                pagesHTML += '<div class="table-container">';
+                pagesHTML += '<table class="data-table" id="dataTable-' + index + '"><thead><tr>';
+
+                for (let c = 0; c < section.columns.length; c++) {
+                    pagesHTML += '<th>' + escapeHTML(section.columns[c]) + '</th>';
+                }
+
+                pagesHTML += '</tr></thead><tbody>';
+
+                for (let r = 0; r < section.rows.length; r++) {
+                    pagesHTML += '<tr>';
+                    for (let v = 0; v < section.rows[r].length; v++) {
+                        pagesHTML += '<td>' + escapeHTML(section.rows[r][v]) + '</td>';
+                    }
+                    pagesHTML += '</tr>';
+                }
+
+                pagesHTML += '</tbody></table></div>';
+                pagesHTML += '<div class="table-pagination" id="tablePagination-' + index + '"></div>';
+                pagesHTML += '</section>';
+            }
+
+            pagesContainer.innerHTML = pagesHTML;
+
+            for (let i = 0; i < sections.length; i++) {
+                const table = document.getElementById("dataTable-" + i);
+                const allRows = Array.from(table.querySelectorAll("tbody tr"));
+
+                tableStates[i] = {
+                    allRows: allRows,
+                    filteredRows: allRows.slice(),
+                    currentPage: 1,
+                    pageSize: 10
+                };
+
+                renderTable(i);
+            }
+        }
+
+        /* =================================================
+           TABLE SEARCH AND PAGINATION (NO EVENT LISTENERS)
+        ================================================= */
+
+        function renderTable(sectionIndex) {
+            const state = tableStates[sectionIndex];
+            const pagination = document.getElementById("tablePagination-" + sectionIndex);
+
+            const totalRows = state.filteredRows.length;
+            const totalPages = Math.max(1, Math.ceil(totalRows / state.pageSize));
+
+            if (state.currentPage > totalPages) {
+                state.currentPage = totalPages;
+            }
+
+            const startIndex = (state.currentPage - 1) * state.pageSize;
+            const endIndex = Math.min(startIndex + state.pageSize, totalRows);
+
+            for (let i = 0; i < state.allRows.length; i++) {
+                state.allRows[i].style.display = "none";
+            }
+
+            for (let j = startIndex; j < endIndex; j++) {
+                state.filteredRows[j].style.display = "";
+            }
+
+            const firstDisabled = (state.currentPage === 1) ? "disabled" : "";
+            const lastDisabled = (state.currentPage === totalPages) ? "disabled" : "";
+            const startDisplay = (totalRows === 0) ? 0 : (startIndex + 1);
+
+            let pagHTML = '<span>Showing ' + startDisplay + ' - ' + endIndex + ' of ' + totalRows + ' records</span>';
+            pagHTML += '<div class="pagination-actions">';
+            pagHTML += '<button type="button" class="btn btn-secondary" onclick="goToTablePage(' + sectionIndex + ', \'first\')" ' + firstDisabled + '>First</button>';
+            pagHTML += '<button type="button" class="btn btn-secondary" onclick="goToTablePage(' + sectionIndex + ', \'previous\')" ' + firstDisabled + '>Previous</button>';
+            pagHTML += '<span class="pagination-page">Page ' + state.currentPage + ' of ' + totalPages + '</span>';
+            pagHTML += '<button type="button" class="btn btn-secondary" onclick="goToTablePage(' + sectionIndex + ', \'next\')" ' + lastDisabled + '>Next</button>';
+            pagHTML += '<button type="button" class="btn btn-secondary" onclick="goToTablePage(' + sectionIndex + ', \'last\')" ' + lastDisabled + '>Last</button>';
+            pagHTML += '</div>';
+
+            pagination.innerHTML = pagHTML;
+        }
+
+        function goToTablePage(sectionIndex, action) {
+            const state = tableStates[sectionIndex];
+            const totalPages = Math.max(1, Math.ceil(state.filteredRows.length / state.pageSize));
+
+            if (action === "first") {
+                state.currentPage = 1;
+            } else if (action === "previous" && state.currentPage > 1) {
+                state.currentPage--;
+            } else if (action === "next" && state.currentPage < totalPages) {
+                state.currentPage++;
+            } else if (action === "last") {
+                state.currentPage = totalPages;
+            }
+
+            renderTable(sectionIndex);
+        }
+
+        function handleTableSearch(sectionIndex) {
+            const state = tableStates[sectionIndex];
+            const searchInput = document.getElementById("tableSearch-" + sectionIndex);
+            const searchText = searchInput.value.toLowerCase().trim();
+            const matched = [];
+
+            for (let i = 0; i < state.allRows.length; i++) {
+                if (state.allRows[i].textContent.toLowerCase().indexOf(searchText) !== -1) {
+                    matched.push(state.allRows[i]);
+                }
+            }
+
+            state.filteredRows = matched;
+            state.currentPage = 1;
+            renderTable(sectionIndex);
+        }
+
+        function handlePageSizeChange(sectionIndex) {
+            const state = tableStates[sectionIndex];
+            const selectEl = document.getElementById("pageSize-" + sectionIndex);
+            state.pageSize = Number(selectEl.value);
+            state.currentPage = 1;
+            renderTable(sectionIndex);
+        }
+
+        /* =================================================
+           MAIN TAB NAVIGATION
+        ================================================= */
+
+        let currentTab = 0;
+        const totalTabs = sections.length;
+
+        function showTab(index) {
+            if (index < 0 || index >= totalTabs) return;
+
+            currentTab = index;
+
+            const pages = document.querySelectorAll(".page");
+            const navItems = document.querySelectorAll(".nav-item");
+
+            for (let i = 0; i < pages.length; i++) {
+                pages[i].classList.remove("active");
+            }
+
+            for (let j = 0; j < navItems.length; j++) {
+                navItems[j].classList.remove("active");
+            }
+
+            pages[index].classList.add("active");
+            navItems[index].classList.add("active");
+
+            document.getElementById("headerCounter").textContent =
+                (index + 1) + " / " + totalTabs;
+
+            document.getElementById("footerCounter").textContent =
+                "Section " + (index + 1) + " of " + totalTabs;
+
+            document.getElementById("sectionCount").textContent =
+                "Section " + (index + 1) + " of " + totalTabs;
+
+            document.getElementById("breadcrumb").textContent =
+                String(index + 1).padStart(2, "0") + " / " + sections[index].name;
+
+            document.getElementById("presentationCounter").textContent =
+                (index + 1) + " / " + totalTabs;
+
+            document.getElementById("presentationHud").textContent =
+                (index + 1) + " / " + totalTabs;
+
+            document.getElementById("contentScroll").scrollTop = 0;
+
+            navItems[index].scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        function previousTab() {
+            if (currentTab > 0) {
+                showTab(currentTab - 1);
+            }
+        }
+
+        function nextTab() {
+            if (currentTab < totalTabs - 1) {
+                showTab(currentTab + 1);
+            }
+        }
+
+        /* =================================================
+           SIDEBAR
+        ================================================= */
+
+        function toggleSidebar() {
+            document.getElementById("workspace")
+                .classList.toggle("collapsed");
+        }
+
+        /* =================================================
+           OPEN AND CLOSE
+        ================================================= */
+
+        function openModal() {
+            document.getElementById("projectModal").classList.add("open");
+            showTab(0);
+        }
+
+        function closeModal() {
+            closeSubprojectModal();
+            exitPresentation();
+
+            document.getElementById("projectModal").classList.remove("open");
+            showTab(0);
+        }
+
+        /* =================================================
+           FULL SCREEN
+        ================================================= */
+
+        function toggleFullScreen() {
+            const modal = document.getElementById("projectModal");
+
+            if (!document.fullscreenElement) {
+                modal.requestFullscreen().catch(function () {
+                    alert("Full screen could not be activated.");
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        /* =================================================
+           PRESENTATION MODE
+        ================================================= */
+
+        function startPresentation() {
+            const modal = document.getElementById("projectModal");
+            const windowElement = document.getElementById("modalWindow");
+
+            modal.classList.add("ppt-mode-active");
+            windowElement.classList.add("presentation");
+
+            if (!document.fullscreenElement) {
+                modal.requestFullscreen().catch(function () {
+                    modal.classList.remove("ppt-mode-active");
+                    windowElement.classList.remove("presentation");
+                    alert("Full screen could not be activated.");
+                });
+            }
+        }
+
+        function exitPresentation() {
+            document.getElementById("projectModal")
+                .classList.remove("ppt-mode-active");
+            document.getElementById("modalWindow")
+                .classList.remove("presentation");
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        }
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement) {
+                document.getElementById("projectModal")
+                    .classList.remove("ppt-mode-active");
+                document.getElementById("modalWindow")
+                    .classList.remove("presentation");
+            }
+        }
+
+        /* =================================================
+           KEYBOARD NAVIGATION (INLINE ONKEYDOWN ON BODY)
+        ================================================= */
+
+        function handleGlobalKeydown(event) {
+            const subprojectModal = document.getElementById("subprojectModal");
+            if (subprojectModal.classList.contains("open")) {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    closeSubprojectModal();
+                }
+                return;
+            }
+
+            const modal = document.getElementById("projectModal");
+            if (!modal.classList.contains("open")) return;
+
+            const isPresentation = document.getElementById("modalWindow")
+                .classList.contains("presentation");
+
+            if (!isPresentation) return;
+
+            if (event.key === "ArrowRight" || event.key === "PageDown") {
+                event.preventDefault();
+                nextTab();
+            }
+
+            if (event.key === "ArrowLeft" || event.key === "PageUp") {
+                event.preventDefault();
+                previousTab();
+            }
+
+            if (event.key === "Escape") {
+                exitPresentation();
+            }
+        }
+
+        /* =================================================
+           INITIALIZE
+        ================================================= */
+
+        createSidebar();
+        createPages();
+        showTab(0);
+
+    </script>
+
+</body>
+
+</html>
